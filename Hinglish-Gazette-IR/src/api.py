@@ -17,6 +17,7 @@ from src.phase5_semantic import SemanticRetriever
 from src.phase6_hybrid import HybridRetriever
 from src.phase9_reranker import CrossEncoderReranker
 from src.phase9c_ux import render_pdf_page_png
+from src.phase10_qa import synthesize_grounded_answer
 from src.storage import read_jsonl
 
 
@@ -26,6 +27,7 @@ class SearchRequest(BaseModel):
     mode: Literal["hybrid", "hybrid_rerank", "bm25", "semantic"] = "hybrid"
     use_normalization: bool = True
     category: str | None = None
+    include_answer: bool = True
 
 
 class CompareRequest(BaseModel):
@@ -121,13 +123,39 @@ def create_app(retriever: HybridRetriever | None = None) -> FastAPI:
         ret = _active_retriever()
         if not payload.query.strip():
             raise HTTPException(status_code=400, detail="Query must not be empty.")
-        return ret.search(
+        response = ret.search(
             query=payload.query,
             top_k=payload.top_k,
             mode=payload.mode,
             use_normalization=payload.use_normalization,
             category=payload.category,
         )
+        if payload.include_answer:
+            response["answer"] = synthesize_grounded_answer(
+                query=payload.query,
+                results=response.get("results", []),
+                normalization=response.get("normalization"),
+            )
+        return response
+
+    @application.post("/answer")
+    def answer(payload: SearchRequest) -> dict[str, Any]:
+        ret = _active_retriever()
+        if not payload.query.strip():
+            raise HTTPException(status_code=400, detail="Query must not be empty.")
+        response = ret.search(
+            query=payload.query,
+            top_k=payload.top_k,
+            mode=payload.mode,
+            use_normalization=payload.use_normalization,
+            category=payload.category,
+        )
+        response["answer"] = synthesize_grounded_answer(
+            query=payload.query,
+            results=response.get("results", []),
+            normalization=response.get("normalization"),
+        )
+        return response
 
     @application.post("/compare")
     def compare(payload: CompareRequest) -> dict[str, Any]:

@@ -40,6 +40,7 @@ from src.phase9c_ux import (
     highlight_clause_html,
     render_pdf_page_png,
 )
+from src.phase10_qa import synthesize_grounded_answer
 from src.storage import read_jsonl
 
 API_URL = os.environ.get("GAZETTE_API_URL", "http://127.0.0.1:8000")
@@ -153,6 +154,53 @@ def _inject_custom_css() -> None:
             color: #0f172a;
             margin: 0.45rem 0 0.6rem 0;
         }
+        .answer-card {
+            background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%);
+            border: 1px solid #bfdbfe;
+            border-left: 5px solid #0f766e;
+            border-radius: 10px;
+            padding: 0.95rem 1.15rem;
+            margin: 0.6rem 0 1.0rem 0;
+        }
+        .answer-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.55rem;
+        }
+        .answer-title {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .conf-pill {
+            padding: 0.16rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .conf-high { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .conf-medium { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+        .conf-low { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+        .answer-bullet {
+            margin: 0.35rem 0;
+            color: #1e293b;
+            font-size: 0.93rem;
+            line-height: 1.5;
+        }
+        .cite-badge {
+            display: inline-block;
+            background: #e0e7ff;
+            color: #1e3a8a;
+            border: 1px solid #c7d2fe;
+            border-radius: 6px;
+            padding: 0.12rem 0.48rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin: 0.2rem 0.3rem 0 0;
+        }
         </style>
         """,
         unsafe_allow_html=True,
@@ -190,6 +238,7 @@ def _run_search(
     use_normalization: bool,
     category: str | None,
     prefer_api: bool,
+    include_answer: bool = True,
 ) -> tuple[dict[str, Any], str]:
     if prefer_api:
         try:
@@ -201,25 +250,37 @@ def _run_search(
                     "mode": mode,
                     "use_normalization": use_normalization,
                     "category": category,
+                    "include_answer": include_answer,
                 },
                 timeout=30.0,
             )
             resp.raise_for_status()
-            return resp.json(), "FastAPI Backend"
+            payload = resp.json()
+            if include_answer and "answer" not in payload:
+                payload["answer"] = synthesize_grounded_answer(
+                    query=query,
+                    results=payload.get("results", []),
+                    normalization=payload.get("normalization"),
+                )
+            return payload, "FastAPI Backend"
         except Exception:
             pass
 
     retriever = load_local_retriever()
-    return (
-        retriever.search(
-            query=query,
-            top_k=top_k,
-            mode=mode,
-            use_normalization=use_normalization,
-            category=category,
-        ),
-        "Local Python Engine",
+    payload = retriever.search(
+        query=query,
+        top_k=top_k,
+        mode=mode,
+        use_normalization=use_normalization,
+        category=category,
     )
+    if include_answer:
+        payload["answer"] = synthesize_grounded_answer(
+            query=query,
+            results=payload.get("results", []),
+            normalization=payload.get("normalization"),
+        )
+    return payload, "Local Python Engine"
 
 
 def _run_compare(
@@ -264,6 +325,70 @@ def _cached_page_preview(doc_id: str, page_number: int, prefer_api: bool) -> byt
         except Exception:
             pass
     return render_pdf_page_png(doc_id=doc_id, page_number=page_number)
+
+
+def _render_answer_card(answer: dict[str, Any], highlight_terms: list[str] | None = None) -> None:
+    if not answer:
+        return
+    citations = answer.get("citations") or []
+    conf = str(answer.get("confidence", "low")).lower()
+    conf_score = float(answer.get("confidence_score", 0.0))
+    intent_map = {
+        "quantitative": "Fee / Amount / Timeline",
+        "rule_eligibility": "Rule / Eligibility",
+        "order_notification": "Order / Transfer / Notice",
+        "general": "General Gazette Query",
+    }
+    intent_label = intent_map.get(str(answer.get("intent", "general")), "Gazette Query")
+    conf_cls = f"conf-{conf}" if conf in {"high", "medium", "low"} else "conf-low"
+
+    bullets_html: list[str] = []
+    cite_badges: list[str] = []
+    terms = highlight_terms or []
+    for cite in citations:
+        cid = cite["citation_id"]
+        doc_id = cite.get("doc_id", "")
+        page_s = cite.get("page_start", 1)
+        hl_txt = highlight_clause_html(cite.get("evidence_text", ""), terms)
+        bullets_html.append(
+            f"<div class='answer-bullet'><b>[{cid}]</b> {hl_txt} "
+            f"<span style='color:#475569;font-size:0.82rem;'>&mdash; <code>{html.escape(doc_id)}</code> (p. {page_s})</span></div>"
+        )
+        cite_badges.append(
+            f"<span class='cite-badge'>[{cid}] {html.escape(doc_id)} &middot; p.{page_s}</span>"
+        )
+
+    if not bullets_html:
+        bullets_html.append(
+            f"<div class='answer-bullet'>{html.escape(answer.get('direct_answer', ''))}</div>"
+        )
+
+    facts = answer.get("key_facts") or {}
+    fact_pills: list[str] = []
+    for fig in (facts.get("figures") or [])[:4]:
+        fact_pills.append(f"<span class='meta-badge'>Figure: {html.escape(str(fig))}</span>")
+    for notif in (facts.get("notifications") or [])[:2]:
+        fact_pills.append(f"<span class='meta-badge'>Ref: {html.escape(str(notif))}</span>")
+    for cat in (facts.get("categories") or [])[:2]:
+        fact_pills.append(f"<span class='meta-badge meta-badge-cat'>{html.escape(str(cat))}</span>")
+
+    st.markdown(
+        f"""
+        <div class="answer-card">
+          <div class="answer-header">
+            <div class="answer-title">Grounded Gazette Answer &amp; Clause Summary</div>
+            <div>
+              <span class="meta-badge">{html.escape(intent_label)}</span>
+              <span class="conf-pill {conf_cls}">{conf.title()} Confidence ({conf_score:.2f})</span>
+            </div>
+          </div>
+          {''.join(bullets_html)}
+          <div style="margin-top:0.55rem;">{''.join(cite_badges)}</div>
+          <div class="meta-badges" style="margin-top:0.45rem;">{''.join(fact_pills)}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def _render_normalization_panel(norm: dict[str, Any], query: str) -> None:
@@ -394,13 +519,14 @@ def main() -> None:
             "Retrieval Pipeline",
             options=["hybrid", "hybrid_rerank", "bm25", "semantic"],
             format_func=lambda m: {
-                "hybrid": "Hybrid RRF (Fast ~46 ms)",
+                "hybrid": "Hybrid RRF (Fast Stage-1 Fusion)",
                 "hybrid_rerank": "Hybrid RRF + Reranker (Highest Accuracy)",
                 "bm25": "BM25 Keyword Only",
                 "semantic": "Multilingual-E5 Semantic Only",
             }[m],
         )
         use_norm = st.checkbox("Phonetic, Dialect & Reverse Transliteration", value=True)
+        show_answer_card = st.checkbox("Synthesize Grounded Answer Card", value=True)
         categories = ["All"] + list(CATEGORY_TARGETS.keys())
         selected_cat = st.selectbox("Gazette Category Filter", options=categories)
         category_filter = None if selected_cat == "All" else selected_cat
@@ -462,13 +588,16 @@ def main() -> None:
                         use_normalization=use_norm,
                         category=category_filter,
                         prefer_api=api_up,
+                        include_answer=show_answer_card,
                     )
 
                 norm = payload.get("normalization", {})
+                hl_terms = extract_highlight_terms(norm)
+                if show_answer_card and payload.get("answer"):
+                    _render_answer_card(payload["answer"], highlight_terms=hl_terms)
                 _render_normalization_panel(norm, query)
 
                 results = payload.get("results", [])
-                hl_terms = extract_highlight_terms(norm)
                 st.markdown(
                     f"### Top {len(results)} Relevant Clauses "
                     f"<span style='font-size:0.85rem;color:#64748b;'>({payload.get('elapsed_ms', 0)} ms &middot; {source_label})</span>",

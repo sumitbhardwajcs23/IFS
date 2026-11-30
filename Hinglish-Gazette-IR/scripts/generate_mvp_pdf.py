@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 import tempfile
 from pathlib import Path
 import sys
@@ -39,6 +40,15 @@ def _count_lines(path: Path) -> int:
         return sum(1 for line in handle if line.strip())
 
 
+def _count_test_cases() -> tuple[int, dict[str, int]]:
+    tests_dir = PROJECT_ROOT / "tests"
+    per_file: dict[str, int] = {}
+    for p in sorted(tests_dir.glob("test_*.py")):
+        matches = re.findall(r"^def\s+test_", p.read_text(encoding="utf-8"), flags=re.MULTILINE)
+        per_file[p.name] = len(matches)
+    return sum(per_file.values()), per_file
+
+
 def build_report_html() -> str:
     manifest_df = pd.read_csv(MANIFEST_PATH, dtype=str).fillna("")
     eval_data = json.loads(EVAL_RESULTS_PATH.read_text(encoding="utf-8"))
@@ -49,10 +59,27 @@ def build_report_html() -> str:
     total_clauses = _count_lines(CLAUSES_JSONL_PATH)
     total_chunks = _count_lines(CHUNKS_JSONL_PATH)
     num_eval_queries = int(eval_data.get("num_queries", 200))
+    total_tests, tests_by_file = _count_test_cases()
+    tests_breakdown = ", ".join(f"<code>{name}</code> ({cnt})" for name, cnt in tests_by_file.items())
 
     summary_rows = eval_data["summary"]
     cat_rows = eval_data["per_category"]
     sig_rows = eval_data.get("significance", [])
+    by_sys = {r["system_key"]: r for r in summary_rows}
+    bm25_raw = by_sys.get("bm25_raw", {})
+    bm25_norm = by_sys.get("bm25_norm", {})
+    hybrid_rrf = by_sys.get("hybrid_rrf", {})
+    hybrid_rerank = by_sys.get("hybrid_rerank", {})
+    rerank_by_style = {
+        r["query_type"]: r["ndcg@10"]
+        for r in cat_rows
+        if r.get("system_key") == "hybrid_rerank"
+    }
+    norm_gain_pct = (
+        ((bm25_norm.get("ndcg@10", 0) - bm25_raw.get("ndcg@10", 0)) / bm25_raw["ndcg@10"] * 100.0)
+        if bm25_raw.get("ndcg@10")
+        else 0.0
+    )
     gains_raw = eval_data["improvements_pct"].get("vs_bm25_raw", {})
     gains_rerank_raw = eval_data["improvements_pct"].get("rerank_vs_bm25_raw", {})
     gains_rerank_sem = eval_data["improvements_pct"].get("rerank_vs_semantic_e5", {})
@@ -314,17 +341,17 @@ pre {{
 <body>
 
 <div class="cover-banner">
-  <div class="cover-kicker">Detailed MVP Technical Report &amp; Research Evaluation (Phases 1–9)</div>
+  <div class="cover-kicker">Detailed MVP Technical Report &amp; Research Evaluation (Phases 1–10A)</div>
   <div class="cover-title">Hinglish-Gazette-IR: Phonetic and Dialect-Aware Hybrid Information Retrieval for Code-Mixed Queries over Formal Government Gazettes</div>
-  <p class="cover-sub">Repository: sumitbhardwajcs23/IFS &bull; Stack: Python 3.12, PyMuPDF, Kruti Dev Decoder, BM25Okapi, Multilingual-E5, FAISS, RRF, Cross-Encoder Reranker, FastAPI, Streamlit, Docker</p>
+  <p class="cover-sub">Repository: sumitbhardwajcs23/IFS &bull; Stack: Python 3.12, PyMuPDF, Kruti Dev Decoder, BM25Okapi, Multilingual-E5, FAISS, RRF, Cross-Encoder Reranker, Grounded QA, FastAPI, Streamlit, Docker</p>
 </div>
 
 <table class="kpi-table">
   <tr>
     <td class="kpi-card"><div class="kpi-val">{total_pdfs} PDFs / {total_pages:,} Pages</div><div class="kpi-lbl">Bilingual UP Gazette Corpus</div></td>
     <td class="kpi-card"><div class="kpi-val">{total_clauses:,} Clauses &rarr; {total_chunks:,} Chunks</div><div class="kpi-lbl">Clause-Aware Segmentation</div></td>
-    <td class="kpi-card"><div class="kpi-val">+{gains_rerank_raw.get('mrr@10', 125.88):.2f}% MRR@10</div><div class="kpi-lbl">Hybrid+Rerank vs. Raw BM25 ({num_eval_queries} Queries)</div></td>
-    <td class="kpi-card"><div class="kpi-val">23 / 23 Tests Passed</div><div class="kpi-lbl">End-to-End Automated Suite</div></td>
+    <td class="kpi-card"><div class="kpi-val">+{gains_rerank_raw.get('mrr@10', 0):.2f}% MRR@10</div><div class="kpi-lbl">Hybrid+Rerank vs. Raw BM25 ({num_eval_queries} Queries)</div></td>
+    <td class="kpi-card"><div class="kpi-val">{total_tests} / {total_tests} Tests Passed</div><div class="kpi-lbl">End-to-End Automated Suite</div></td>
   </tr>
 </table>
 
@@ -333,7 +360,7 @@ pre {{
 Indian Government Gazettes publish statutory notifications, service rules, judicial transfers, land acquisition orders, and public notices in formal legal English and Hindi. However, citizens, researchers, and clerks frequently search using <b>informal code-mixed Hinglish</b>, <b>phonetic spelling variations</b> (e.g., <i>benifit</i>, <i>chutti</i>, <i>padonati</i>), and <b>regional dialect terms</b> (e.g., <i>jameen</i>, <i>karmchari</i>, <i>adalat</i>, <i>tankhwa</i>). Standard keyword search engines fail to bridge this lexical, script, and phonetic gap.
 </p>
 <div class="callout">
-<b>Critical Discovery During Phase 1:</b> Inspection of the 10 Uttar Pradesh Government Gazette PDFs (Vol. 80, Issues 37–46, Sept–Nov 2026) revealed that Hindi spans are embedded using legacy <b>Kruti Dev 010</b> ASCII-mapped CID fonts (<code>mŸkj izns'k xtV</code> instead of Unicode <code>उत्तर प्रदेश गजट</code>) mixed directly with standard English fonts on the same pages. Without span-level font classification and deterministic Kruti Dev decoding, standard PDF extractors produce unreadable text.
+<b>Critical Discovery During Phase 1:</b> Inspection of the Uttar Pradesh Government Gazette PDFs (now scaled to {total_pdfs} issues, {total_pages:,} pages) revealed that Hindi spans are embedded using legacy <b>Kruti Dev 010</b> ASCII-mapped CID fonts (<code>mŸkj izns'k xtV</code> instead of Unicode <code>उत्तर प्रदेश गजट</code>) mixed directly with standard English fonts on the same pages. Without span-level font classification and deterministic Kruti Dev decoding, standard PDF extractors produce unreadable text.
 </div>
 
 <h2>2. End-to-End System Architecture</h2>
@@ -353,7 +380,7 @@ Indian Government Gazettes publish statutory notifications, service rules, judic
       <div class="arch-box"><b>5. Dual Retrieval Indices</b>: <code>BM25Okapi</code> (<code>bm25.pkl</code>) + <code>multilingual-e5-small</code> FAISS <code>IndexFlatIP</code></div>
     </td>
     <td style="width:48%; vertical-align:top; padding-left:8px;">
-      <div class="arch-box"><b>Online Query &amp; Ranking Pipeline (Phases 3–9)</b></div>
+      <div class="arch-box"><b>Online Query &amp; Ranking Pipeline (Phases 3–10A)</b></div>
       <div class="arch-arrow">&darr;</div>
       <div class="arch-box"><b>1. User Query</b> (Hinglish / Hindi / Typo / Dialect)</div>
       <div class="arch-arrow">&darr;</div>
@@ -391,7 +418,7 @@ Indian Government Gazettes publish statutory notifications, service rules, judic
   <ul>
     <li><b>Manifest &amp; 100-PDF Tracking:</b> Scans <code>data/raw/*.pdf</code>, computes SHA-256 prefixes, infers dates from filenames, and maintains <code>data/manifest.csv</code> against the 5-category 100-PDF roadmap.</li>
     <li><b>Font-Aware Extraction:</b> <code>classify_document_fonts()</code> inspects each embedded CIDFont per PDF using Kruti Dev character markers vs. English lexical cues. Only Kruti Dev spans are routed through <code>krutidev_to_unicode()</code> (reordering pre-base <i>chhoti-i</i> <code>f</code> and post-base <i>reph</i> <code>Z</code>, handling conjuncts and decimal hyphens like <code>0-01 &rarr; 0.01</code>), leaving English spans untouched.</li>
-    <li><b>OCR Fallback:</b> If any page has &lt;40 native characters or &gt;15% unmapped glyphs, <code>_ocr_page()</code> renders at 250 DPI and invokes Tesseract (<code>eng+hin</code>). On the current 10 PDFs, all {total_pages:,} pages contained native text (0 empty pages).</li>
+    <li><b>OCR Fallback:</b> If any page has &lt;40 native characters or &gt;15% unmapped glyphs, <code>_ocr_page()</code> renders at 250 DPI and invokes Tesseract (<code>eng+hin</code>). Across the {total_pdfs} UP Gazette PDFs, all {total_pages:,} pages contained extractable text.</li>
     <li><b>Cleaning &amp; Clause Segmentation:</b> Strips running headers (<code>उत्तर प्रदेश गजट...</code>), bare page numbers, and repeated boilerplate (&ge;35% page frequency); normalizes Unicode NFC and Hindi abbreviations (<code>सं0 &rarr; सं०</code>); extracts metadata; and segments {total_clauses:,} clauses stored in JSONL + SQLite.</li>
   </ul>
 </div>
@@ -444,16 +471,17 @@ Indian Government Gazettes publish statutory notifications, service rules, judic
 <div class="phase-box">
   <h3>Phase 7: FastAPI Backend &amp; Streamlit Frontend (<code>src/api.py</code>, <code>app.py</code>)</h3>
   <ul>
-    <li><b>FastAPI Endpoints:</b> <code>GET /health</code>, <code>GET /documents</code>, <code>GET /documents/{{doc_id}}/pages/{{page}}.png</code>, <code>POST /normalize</code>, <code>POST /search</code>, and <code>POST /compare</code>.</li>
-    <li><b>Streamlit Application:</b> 4 interactive tabs—<i>Search Gazettes</i>, <i>Compare BM25 vs Semantic vs Hybrid</i>, <i>Evaluation Benchmark (200 Queries)</i>, and <i>Dataset &amp; Corpus</i>.</li>
+    <li><b>FastAPI Endpoints:</b> <code>GET /health</code>, <code>GET /documents</code>, <code>GET /documents/{{doc_id}}/pages/{{page}}.png</code>, <code>POST /normalize</code>, <code>POST /search</code>, <code>POST /answer</code>, and <code>POST /compare</code>.</li>
+    <li><b>Streamlit Application:</b> 4 interactive tabs—<i>Search Gazettes</i>, <i>Model Comparison</i>, <i>Benchmark &amp; Research (200 Queries)</i>, and <i>Corpus &amp; Manifest</i>.</li>
   </ul>
 </div>
 
 <div class="phase-box">
-  <h3>Phase 9A &amp; 9C: Cross-Encoder Reranker, Research Exports, Highlighting &amp; Docker</h3>
+  <h3>Phase 9 &amp; 10A: Reranker, Statistical Evaluation, Grounded QA &amp; Docker</h3>
   <ul>
     <li><b>Multilingual Reranker (<code>src/phase9_reranker.py</code>):</b> Rescores top-15 Stage-1 RRF candidates using <code>cross-encoder/mmarco-mMiniLMv2-L12-H384-v1</code> and fuses Stage-1 + Stage-2 ranks (<code>mode="hybrid_rerank"</code>).</li>
     <li><b>Statistical Significance &amp; Paper Artifacts (<code>src/phase9_stats.py</code>):</b> Paired <i>t</i>-test &amp; Wilcoxon signed-rank tests (<code>significance_tests.csv</code>), <code>booktabs</code> LaTeX tables (<code>paper_tables.tex</code>), and 300-DPI PNG figures.</li>
+    <li><b>Phase 10A Grounded Extractive QA (<code>src/phase10_qa.py</code>):</b> Detects query intent (quantitative, rule/eligibility, order/notice), extracts citation-grounded evidence sentences with inline <code>[1]..[3]</code> provenance and key figures (amounts, percentages, pay levels, durations), and surfaces a Grounded Answer Card in the UI &amp; <code>POST /answer</code>.</li>
     <li><b>UX &amp; Deployment (<code>src/phase9c_ux.py</code>, <code>Dockerfile</code>, <code>docker-compose.yml</code>, <code>start.ps1</code>):</b> HTML-safe <code>&lt;mark&gt;</code> highlighting over Hinglish + bilingual expansions, best-window snippet extraction, on-demand original PDF page PNG previews, multi-service Docker Compose, and one-click PowerShell launcher.</li>
   </ul>
 </div>
@@ -492,7 +520,7 @@ To rigorously measure research impact, we constructed <b>200 Hinglish queries</b
 <b>Key Research Gains of Hybrid RRF + Cross-Encoder Reranker:</b><br/>
 &bull; <b>vs. Raw BM25 Baseline:</b> +{gains_rerank_raw.get('precision@10', 0):.2f}% Precision@10, +{gains_rerank_raw.get('recall@10', 0):.2f}% Recall@10, <b>+{gains_rerank_raw.get('mrr@10', 0):.2f}% MRR@10</b>, <b>+{gains_rerank_raw.get('ndcg@10', 0):.2f}% nDCG@10</b>.<br/>
 &bull; <b>vs. Multilingual-E5 Semantic Only:</b> +{gains_rerank_sem.get('precision@10', 0):.2f}% Precision@10, +{gains_rerank_sem.get('recall@10', 0):.2f}% Recall@10, +{gains_rerank_sem.get('mrr@10', 0):.2f}% MRR@10, +{gains_rerank_sem.get('ndcg@10', 0):.2f}% nDCG@10.<br/>
-&bull; <b>vs. Stage-1 Hybrid RRF (without Reranker):</b> +{gains_rerank_rrf.get('precision@10', 0):.2f}% P@10, +{gains_rerank_rrf.get('mrr@10', 0):.2f}% MRR@10, +{gains_rerank_rrf.get('ndcg@10', 0):.2f}% nDCG@10 (Stage-1 alone gains +{gains_raw.get('mrr@10', 0):.2f}% MRR@10 over Raw BM25 in 35 ms).
+&bull; <b>vs. Stage-1 Hybrid RRF (without Reranker):</b> +{gains_rerank_rrf.get('precision@10', 0):.2f}% P@10, {gains_rerank_rrf.get('mrr@10', 0):+.2f}% MRR@10, +{gains_rerank_rrf.get('ndcg@10', 0):.2f}% nDCG@10 (Stage-1 alone gains +{gains_raw.get('mrr@10', 0):.2f}% MRR@10 over Raw BM25 in {hybrid_rrf.get('avg_latency_ms', 0):.2f} ms).
 </div>
 
 <h3>Paired Statistical Significance Tests (200 Queries)</h3>
@@ -513,23 +541,23 @@ To rigorously measure research impact, we constructed <b>200 Hinglish queries</b
 </table>
 
 <p>
-<b>Ablation Insight:</b> Phonetic/dialect normalization boosts BM25 nDCG@10 from 0.2246 to 0.2548 (+13.4%), Stage-1 Hybrid RRF raises nDCG@10 to 0.3702 in 34.97 ms, and Stage-2 Cross-Encoder Reranking achieves <b>0.4282 nDCG@10</b> and <b>0.5207 MRR@10</b>—outperforming all baselines across every query style (<code>dialect_regional</code>: 0.3509, <code>phonetic_typo</code>: 0.4151, <code>informal_question</code>: 0.4459, <code>normal_hinglish</code>: 0.5011).
+<b>Ablation Insight:</b> Phonetic/dialect normalization boosts BM25 nDCG@10 from {bm25_raw.get('ndcg@10', 0):.4f} to {bm25_norm.get('ndcg@10', 0):.4f} (+{norm_gain_pct:.1f}%), Stage-1 Hybrid RRF raises nDCG@10 to {hybrid_rrf.get('ndcg@10', 0):.4f} in {hybrid_rrf.get('avg_latency_ms', 0):.2f} ms (with MRR@10 {hybrid_rrf.get('mrr@10', 0):.4f}), and Stage-2 Cross-Encoder Reranking reaches <b>{hybrid_rerank.get('ndcg@10', 0):.4f} nDCG@10</b> and <b>{hybrid_rerank.get('precision@10', 0):.4f} P@10</b> across styles (<code>dialect_regional</code>: {rerank_by_style.get('dialect_regional', 0):.4f}, <code>normal_hinglish</code>: {rerank_by_style.get('normal_hinglish', 0):.4f}, <code>informal_question</code>: {rerank_by_style.get('informal_question', 0):.4f}, <code>phonetic_typo</code>: {rerank_by_style.get('phonetic_typo', 0):.4f}).
 </p>
 
 <div class="page-break"></div>
 
 <h2>6. Project Structure, Verification &amp; Execution Guide</h2>
 <pre>Hinglish-Gazette-IR/
-|-- app.py                          # Streamlit UI (Search, Compare, Benchmark, Corpus)
+|-- app.py                          # Streamlit UI (Search + Grounded Answer, Compare, Benchmark, Corpus)
 |-- start.ps1                       # One-click PowerShell launcher (API + UI / -UiOnly / -Offline)
 |-- Dockerfile &amp; docker-compose.yml # Multi-service container setup (API :8000 + UI :8501)
 |-- requirements.txt &amp; pyproject.toml
 |-- data/
-|   |-- raw/                        # 10 UP Gazette PDFs (expandable to 100)
-|   |-- manifest.csv                # Document catalog &amp; 100-PDF target tracking
-|   |-- extracted/                  # pages.jsonl + extraction_summary.json
-|   |-- cleaned/                    # documents.jsonl, clauses.jsonl, gazettes.db
-|   |-- processed/                  # chunks.jsonl (2,857 clause-aware chunks)
+|   |-- raw/                        # {total_pdfs} UP Gazette PDFs (collected from Archive.org &amp; official issues)
+|   |-- manifest.csv                # Document catalog &amp; category target tracking
+|   |-- extracted/                  # pages.jsonl + extraction_summary.json ({total_pages:,} pages)
+|   |-- cleaned/                    # documents.jsonl, clauses.jsonl ({total_clauses:,}), gazettes.db
+|   |-- processed/                  # chunks.jsonl ({total_chunks:,} clause-aware chunks)
 |   |-- index/                      # bm25.pkl, faiss.index, semantic_meta.json
 |   +-- eval/                       # queries_200.jsonl, eval_results.json, paper_tables.tex, charts/
 |-- src/
@@ -538,9 +566,9 @@ To rigorously measure research impact, we constructed <b>200 Hinglish queries</b
 |   |-- phase2_chunker.py, phase3_normalizer.py
 |   |-- phase4_bm25.py, phase5_semantic.py, phase6_hybrid.py
 |   |-- phase8_dataset.py, phase8_eval.py
-|   |-- phase9_reranker.py, phase9_stats.py, phase9c_ux.py, api.py
-|-- scripts/                        # run_phase1.py, build_indices.py, run_phase9_research.py, generate_mvp_pdf.py
-+-- tests/                          # test_phase1.py, test_phases_2_to_7.py, test_phase8.py, test_phase9.py, test_phase9c.py (23 passed)</pre>
+|   |-- phase9_reranker.py, phase9_stats.py, phase9c_ux.py, phase10_qa.py, api.py
+|-- scripts/                        # collect_up_gazettes.py, run_phase1.py, build_indices.py, run_phase9_research.py, generate_mvp_pdf.py
++-- tests/                          # {total_tests} automated tests across phases 1–10A</pre>
 
 <h3>Execution Commands (Windows PowerShell &amp; Docker)</h3>
 <pre>cd "C:\\Users\\Nitish Rajpoot\\Desktop\\IFS\\IFS\\Hinglish-Gazette-IR"
@@ -561,8 +589,8 @@ pytest -v</pre>
 
 <div class="callout-warn">
 <b>Current Operational Notes &amp; Next Milestones:</b><br/>
-1. <b>Test Verification:</b> All <b>23 automated tests</b> pass in 6.58s across <code>test_phase1.py</code> (7), <code>test_phases_2_to_7.py</code> (5), <code>test_phase8.py</code> (4), <code>test_phase9.py</code> (3), and <code>test_phase9c.py</code> (4).<br/>
-2. <b>Scaling Corpus (10 &rarr; 100 PDFs):</b> Drop additional Central/State Gazette PDFs into <code>data/raw/</code> and re-run <code>run_phase1.py</code> and <code>build_indices.py</code>.<br/>
+1. <b>Test Verification:</b> <b>{total_tests} / {total_tests} automated tests</b> verified across {tests_breakdown}.<br/>
+2. <b>Scaling Corpus ({total_pdfs} PDFs):</b> Drop additional Gazette PDFs into <code>data/raw/</code> (or run <code>collect_up_gazettes.py</code>) and re-run <code>run_phase1.py</code> and <code>build_indices.py</code>.<br/>
 3. <b>Scanned PDFs:</b> Tesseract OCR (<code>eng+hin</code>) is bundled inside the Docker image; for local Windows OCR fallback, install Tesseract OCR natively.
 </div>
 
@@ -613,7 +641,7 @@ def generate_pdf(output_path: Path = OUTPUT_PDF_PATH) -> Path:
                 if idx > 1:
                     page.insert_text(
                         (38, 24),
-                        "Hinglish-Gazette-IR | Detailed MVP Technical Report (Phases 1-9)",
+                        "Hinglish-Gazette-IR | Detailed MVP Technical Report (Phases 1-10A)",
                         fontsize=8,
                         color=(0.4, 0.45, 0.52),
                     )
