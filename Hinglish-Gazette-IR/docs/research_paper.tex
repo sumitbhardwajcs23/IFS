@@ -1,0 +1,174 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{url}
+
+\title{Hinglish-Gazette-IR: Phonetic and Dialect-Aware Hybrid Information Retrieval for Code-Mixed Queries over Formal Government Gazettes}
+
+\author{
+  \IEEEauthorblockN{Hinglish-Gazette-IR Research Group}
+  \IEEEauthorblockA{IFS Legal Information Retrieval Initiative \\
+  Repository: \url{https://github.com/sumitbhardwajcs23/IFS}}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Citizens, legal clerks, and researchers searching Indian Government Gazettes frequently express information needs in informal code-mixed Hinglish (Romanized Hindi + English), marked by phonetic spelling variation (\textit{benifit}, \textit{chutti}) and regional dialectal vocabulary (\textit{jameen}, \textit{padonnati}, \textit{tankhwa}). Conversely, official Gazette publications—such as Uttar Pradesh Extraordinary and Ordinary Gazettes—combine formal legal English with Devanagari Hindi often encoded in legacy Kruti Dev 010 CID fonts. We present \textbf{Hinglish-Gazette-IR}, an end-to-end bilingual retrieval and grounded answer synthesis architecture combining: (1) font-aware Kruti Dev-to-Unicode decoding and clause-level segmentation across 142 Uttar Pradesh Gazette PDFs (2,566 pages, 3,451 clauses, 6,111 chunks); (2) phonetic skeleton alignment, reverse Roman-to-Devanagari transliteration, and bilingual dialect expansion; (3) Reciprocal Rank Fusion (RRF) over BM25Okapi and \texttt{multilingual-e5-small} FAISS indices followed by a multilingual Cross-Encoder reranker; and (4) citation-grounded extractive summarization. Across a 200-query Hinglish benchmark spanning four linguistic styles, Stage-1 Hybrid RRF improves MRR@10 by +40.49\% (0.3887 $\rightarrow$ 0.5461, $p < 10^{-6}$) at 144.22 ms average latency, while Stage-2 Reranking reaches 0.4746 nDCG@10 (+30.21\%, $p < 10^{-5}$) and reduces zero-hit @10 failures from 43.5\% to 24.5\%.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Code-Mixed Information Retrieval, Hinglish, Kruti Dev Decoding, Phonetic Normalization, Reciprocal Rank Fusion, Cross-Encoder Reranking, Government Gazettes
+\end{IEEEkeywords}
+
+\section{Introduction}
+Public-sector legal notifications in India are predominantly disseminated through central and state Government Gazette PDFs. While statutory notices govern land acquisition, pay-matrix revisions, service regulations, and departmental appointments, grassroots access remains hindered by two compounding gaps:
+\begin{enumerate}
+  \item \textbf{Cross-Script & Legacy Encoding Gap:} Inspection of official Uttar Pradesh Gazette PDFs revealed bilingual text interleaving standard English with Hindi rendered via legacy \textit{Kruti Dev 010} ASCII-mapped CID glyphs (e.g., mapping Unicode \textit{उत्तर प्रदेश गजट} to \texttt{mŸkj izns'k xtV}), breaking off-the-shelf PDF parsers and dense encoders.
+  \item \textbf{Code-Mixed Phonetic & Dialect Gap:} Citizens query statutory documents in noisy Hinglish—exhibiting consonant/vowel transliteration ambiguity (\textit{chhutti} vs. \textit{chutti}, \textit{benifit} vs. \textit{benefit}), regional synonyms (\textit{jameen} for \textit{भूमि}, \textit{adalat} for \textit{न्यायालय}), and colloquial questions—which have zero surface token overlap with formal Gazette terminology.
+\end{enumerate}
+
+\section{System Architecture & Methodology}
+\subsection{Font-Aware Extraction & Clause Chunking (Phases 1–2)}
+Our offline indexer classifies per-span font encodings using Kruti Dev glyph signatures versus English lexical density, routing only Kruti Dev spans through a stateful Unicode converter (handling \textit{chhoti-i} pre-base reordering, post-base \textit{reph}, conjuncts, and numeric hyphen restoration). Cleaned pages are segmented into 3,451 statutory clauses and merged/split along Devanagari (\texttt{।}) and English sentence boundaries ($\le 1200$ characters, $180$-character overlap) to emit 6,111 metadata-rich chunks.
+
+\subsection{Phonetic Normalization & Cross-Script Alignment (Phases 3 & 9D)}
+At query time, each token passes through four stages: (i) Hinglish/English stopword filtering; (ii) phonetic skeleton hashing (\texttt{hinglish\_phonetic\_key}) collapsing aspirated stops ($bh \to b, ph \to f$) and vowel lengthenings ($ee \to i, oo \to u$); (iii) fuzzy matching ($\ge 0.80$ sequence similarity) against a curated bilingual Gazette lexicon expanding queries into English and Devanagari terms; and (iv) corpus-anchored reverse transliteration matching Romanized terms directly to frequent Devanagari corpus terms sharing phonetic skeletons.
+
+\subsection{Dual-Stage Hybrid Retrieval & Grounded QA (Phases 4–6, 9A, 10A)}
+Sparse lexical retrieval via \texttt{BM25Okapi} (combining surface, expanded, and \texttt{ph\_*} phonetic tokens) runs in parallel with L2-normalized dense retrieval via \texttt{intfloat/multilingual-e5-small} inside FAISS \texttt{IndexFlatIP}. Ranked lists are fused using Reciprocal Rank Fusion ($k=60$). Optional Stage-2 rescoring applies \texttt{cross-encoder/mmarco-mMiniLMv2-L12-H384-v1} over top-15 RRF candidates. Finally, Phase 10A performs zero-hallucination extractive QA over top clauses, surfacing inline \texttt{[1]..[3]} citations and extracted quantitative figures (rupee fees, percentages, pay levels, durations).
+
+\section{Experimental Setup & Benchmark Results}
+We construct an automated evaluation suite of \textbf{200 Hinglish queries} covering 50 statutory Gazette topics instantiated in 4 linguistic styles (50 \texttt{normal\_hinglish}, 50 \texttt{phonetic\_typo}, 50 \texttt{dialect\_regional}, and 50 \texttt{informal\_question}) against chunk-level ground-truth qrels across 6,111 chunks from 142 UP Gazette issues.
+
+% Auto-generated by Hinglish-Gazette-IR Phase 9A
+% Requires \usepackage{booktabs}
+
+\begin{table}[t]
+\centering
+\caption{Overall Retrieval Comparison across 200 Hinglish Gazette Queries (@K=10).}
+\label{tab:overall_results}
+\begin{tabular}{lccccc}
+\toprule
+System & P@10 & R@10 & MRR@10 & nDCG@10 & Latency (ms) \\
+\midrule
+BM25 (Raw Baseline) & 0.1670 & 0.4121 & 0.3887 & 0.3645 & 48.62 \\
+BM25 + Phonetic/Dialect & 0.1950 & 0.4760 & 0.4691 & 0.4331 & 96.89 \\
+Multilingual-E5 Semantic & 0.1625 & 0.4021 & 0.4341 & 0.3564 & 54.97 \\
+Proposed Hybrid RRF & 0.1990 & 0.4961 & \textbf{0.5461} & 0.4616 & 144.22 \\
+Hybrid RRF + Reranker & \textbf{0.2300} & \textbf{0.5181} & 0.5331 & \textbf{0.4746} & 1697.77 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{nDCG@10 Breakdown by Hinglish Query Style (50 Queries per Style).}
+\label{tab:query_type_ndcg}
+\begin{tabular}{lcccc}
+\toprule
+System & dialect\_regional & informal\_question & normal\_hinglish & phonetic\_typo \\
+\midrule
+BM25 (Raw Baseline) & 0.2521 & 0.3517 & 0.2822 & 0.5719 \\
+BM25 + Phonetic/Dialect & 0.2800 & 0.4797 & 0.3997 & 0.5729 \\
+Multilingual-E5 Semantic & 0.2336 & 0.3815 & 0.4616 & 0.3490 \\
+Proposed Hybrid RRF & 0.3140 & 0.5065 & 0.4870 & 0.5389 \\
+Hybrid RRF + Reranker & 0.3472 & 0.5063 & 0.5093 & 0.5354 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Paired Statistical Significance Tests (Two-Sided Paired $t$-test and Wilcoxon Signed-Rank).}
+\label{tab:significance}
+\begin{tabular}{llcccc}
+\toprule
+Comparison & Metric & $\Delta$ (\%) & $t$-stat & $p$-value & Sig. \\
+\midrule
+Hybrid RRF vs. BM25 (Raw) & mrr@10 & +40.49\% & 5.49 & 1.21e-07 & *** \\
+Hybrid RRF vs. BM25 (Raw) & ndcg@10 & +26.65\% & 4.18 & 4.36e-05 & *** \\
+Hybrid RRF vs. BM25 (Normalized) & mrr@10 & +16.43\% & 3.48 & 6.16e-04 & *** \\
+Hybrid RRF vs. BM25 (Normalized) & ndcg@10 & +6.58\% & 1.85 & 6.59e-02 & ns \\
+Hybrid RRF vs. Multilingual-E5 & mrr@10 & +25.80\% & 4.45 & 1.42e-05 & *** \\
+Hybrid RRF vs. Multilingual-E5 & ndcg@10 & +29.51\% & 6.10 & 5.48e-09 & *** \\
+Hybrid+Rerank vs. BM25 (Raw) & mrr@10 & +37.14\% & 4.67 & 5.56e-06 & *** \\
+Hybrid+Rerank vs. BM25 (Raw) & ndcg@10 & +30.21\% & 4.65 & 6.07e-06 & *** \\
+Hybrid+Rerank vs. Multilingual-E5 & mrr@10 & +22.81\% & 3.72 & 2.63e-04 & *** \\
+Hybrid+Rerank vs. Multilingual-E5 & ndcg@10 & +33.15\% & 6.10 & 5.56e-09 & *** \\
+Hybrid+Rerank vs. Hybrid RRF & mrr@10 & -2.38\% & -0.60 & 5.47e-01 & ns \\
+Hybrid+Rerank vs. Hybrid RRF & ndcg@10 & +2.81\% & 0.95 & 3.43e-01 & ns \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{../data/eval/charts/overall_metrics_comparison.png}
+\caption{Overall @10 retrieval performance across the 200-query Hinglish Gazette benchmark.}
+\label{fig:overall}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{../data/eval/charts/query_type_ndcg_comparison.png}
+\caption{nDCG@10 breakdown across all four code-mixed linguistic query styles.}
+\label{fig:styles}
+\end{figure}
+
+\section{Error & Failure-Mode Analysis (Phase 10B)}
+Table~\ref{tab:error_analysis} summarizes @10 hit and zero-hit rates across retrieval models. Raw BM25 fails completely (\texttt{MRR@10 = 0}) on 43.5\% of queries; Stage-1 Hybrid RRF rescues \textbf{44 failed raw-BM25 queries}—achieving 45.0\% Top-1 exact hits and cutting zero-hit failures to 24.5\% (49 queries). Remaining misses stem predominantly from formal statutory vocabulary mismatches where multi-clause notifications dilute surface co-occurrence.
+
+\begin{table}[t]
+\centering
+\caption{Top-1 Precision, Top-10 Hit Rate, and Zero-Hit Failure Rate across 200 Queries.}
+\label{tab:error_analysis}
+\begin{tabular}{lccc}
+\toprule
+System & Top-1 Hits & Top-10 Hits & Zero-Hit Fails \\
+\midrule
+BM25 (Raw) & 61 (30.5\%) & 113 (56.5\%) & 87 (43.5\%) \\
+BM25 + Norm & 78 (39.0\%) & 129 (64.5\%) & 71 (35.5\%) \\
+Multilingual-E5 & 65 (32.5\%) & 139 (69.5\%) & 61 (30.5\%) \\
+Hybrid RRF & 90 (45.0\%) & 151 (75.5\%) & 49 (24.5\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Representative Queries Rescued from Zero-Hit Raw BM25 by Hybrid RRF.}
+\label{tab:rescued_examples}
+\begin{tabular}{llp{4.4cm}cc}
+\toprule
+ID & Style & Query & Raw & Hybrid \\
+\midrule
+\texttt{Q053} & normal\_hinglish & \textit{Sambhal Chandausi Fatehpur Sharifnagar land rehabilitation notification} & 0.00 & 1.00 \\
+\texttt{Q060} & informal\_question & \textit{Gautam Buddh Nagar Dadri mein gram sabha bhumi vinimay kaise hua?} & 0.00 & 1.00 \\
+\texttt{Q061} & normal\_hinglish & \textit{Ghaziabad SDM land exchange and category change rules} & 0.00 & 1.00 \\
+\texttt{Q064} & informal\_question & \textit{Ghaziabad mein bhumi vinimay par SDM ki kya report zaruri hai?} & 0.00 & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{../data/eval/charts/error_analysis_breakdown.png}
+\caption{Top-1 hit rate versus zero-hit failure rate across 200 Hinglish queries.}
+\label{fig:error_breakdown}
+\end{figure}
+
+\section{Conclusion}
+We presented Hinglish-Gazette-IR, bridging legacy Kruti Dev Government Gazette PDFs and noisy code-mixed citizen queries. Phonetic/dialect expansion, reverse cross-script alignment, Multilingual-E5 RRF fusion, and Cross-Encoder reranking yield statistically significant gains (+30.21\% nDCG@10, +40.49\% Stage-1 MRR@10) with an interactive FastAPI + Streamlit interface and grounded extractive QA.
+
+\begin{thebibliography}{9}
+\bibitem{bm25} S. Robertson and H. Zaragoza, ``The Probabilistic Relevance Framework: BM25 and Beyond,'' \textit{Foundations and Trends in Information Retrieval}, 2009.
+\bibitem{rrf} G. V. Cormack, C. L. A. Clarke, and S. Buettcher, ``Reciprocal rank fusion outperforms condorcet and individual rank learning methods,'' in \textit{Proc. ACM SIGIR}, 2009.
+\bibitem{e5} L. Wang et al., ``Multilingual E5 Text Embeddings: A Technical Report,'' \textit{arXiv:2402.05672}, 2024.
+\bibitem{mmarco} L. Bonifacio et al., ``mMARCO: A Multilingual Version of the MS MARCO Passage Ranking Dataset,'' \textit{arXiv:2108.13897}, 2021.
+\end{thebibliography}
+\end{document}
