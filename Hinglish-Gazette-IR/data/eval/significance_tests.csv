@@ -1,25 +1,25 @@
 comparison,system_a,system_b,metric,mean_a,mean_b,delta,delta_pct,t_stat,t_pvalue,w_stat,w_pvalue,significance
-Hybrid RRF vs. BM25 (Raw),hybrid_rrf,bm25_raw,precision@10,0.145,0.0925,0.0525,56.76,5.0993,7.917e-07,829.5,2.722e-07,***
-Hybrid RRF vs. BM25 (Raw),hybrid_rrf,bm25_raw,recall@10,0.4132,0.2719,0.1414,52.0,5.9445,1.224e-08,721.5,3.204e-08,***
-Hybrid RRF vs. BM25 (Raw),hybrid_rrf,bm25_raw,mrr@10,0.4632,0.2305,0.2327,100.94,7.9529,1.344e-13,705.0,3.57e-12,***
-Hybrid RRF vs. BM25 (Raw),hybrid_rrf,bm25_raw,ndcg@10,0.3702,0.2246,0.1456,64.84,7.0208,3.404e-11,1206.0,1.305e-10,***
-Hybrid RRF vs. BM25 (Normalized),hybrid_rrf,bm25_normalized,precision@10,0.145,0.1025,0.0425,41.46,4.3107,2.558e-05,864.0,1.247e-05,***
-Hybrid RRF vs. BM25 (Normalized),hybrid_rrf,bm25_normalized,recall@10,0.4132,0.2989,0.1144,38.27,5.0145,1.173e-06,783.0,2.721e-06,***
-Hybrid RRF vs. BM25 (Normalized),hybrid_rrf,bm25_normalized,mrr@10,0.4632,0.2632,0.2,76.01,6.9881,4.104e-11,861.0,4.312e-10,***
-Hybrid RRF vs. BM25 (Normalized),hybrid_rrf,bm25_normalized,ndcg@10,0.3702,0.2548,0.1154,45.31,5.741,3.474e-08,1461.0,2.234e-08,***
-Hybrid RRF vs. Multilingual-E5,hybrid_rrf,semantic_e5,precision@10,0.145,0.1375,0.0075,5.45,0.8392,0.4024,1203.5,0.1736,ns
-Hybrid RRF vs. Multilingual-E5,hybrid_rrf,semantic_e5,recall@10,0.4132,0.3789,0.0343,9.05,1.9977,0.04712,1104.5,0.06306,*
-Hybrid RRF vs. Multilingual-E5,hybrid_rrf,semantic_e5,mrr@10,0.4632,0.4224,0.0408,9.67,1.8884,0.06043,1764.0,0.07645,ns
-Hybrid RRF vs. Multilingual-E5,hybrid_rrf,semantic_e5,ndcg@10,0.3702,0.335,0.0352,10.5,2.2461,0.02579,3060.0,0.03061,*
-Hybrid+Rerank vs. BM25 (Raw),hybrid_rerank,bm25_raw,precision@10,0.179,0.0925,0.0865,93.51,8.1589,3.773e-14,287.5,8.433e-14,***
-Hybrid+Rerank vs. BM25 (Raw),hybrid_rerank,bm25_raw,recall@10,0.4606,0.2719,0.1887,69.41,8.06,6.955e-14,283.0,1.097e-13,***
-Hybrid+Rerank vs. BM25 (Raw),hybrid_rerank,bm25_raw,mrr@10,0.5207,0.2305,0.2902,125.88,9.4149,1.211e-17,518.5,6.894e-15,***
-Hybrid+Rerank vs. BM25 (Raw),hybrid_rerank,bm25_raw,ndcg@10,0.4282,0.2246,0.2036,90.67,9.2566,3.423e-17,741.0,4.919e-16,***
-Hybrid+Rerank vs. Multilingual-E5,hybrid_rerank,semantic_e5,precision@10,0.179,0.1375,0.0415,30.18,4.3243,2.418e-05,430.0,7.447e-06,***
-Hybrid+Rerank vs. Multilingual-E5,hybrid_rerank,semantic_e5,recall@10,0.4606,0.3789,0.0816,21.54,4.2463,3.333e-05,450.0,1.643e-05,***
-Hybrid+Rerank vs. Multilingual-E5,hybrid_rerank,semantic_e5,mrr@10,0.5207,0.4224,0.0983,23.27,4.0622,6.99e-05,1031.0,6.808e-05,***
-Hybrid+Rerank vs. Multilingual-E5,hybrid_rerank,semantic_e5,ndcg@10,0.4282,0.335,0.0932,27.82,5.2863,3.268e-07,1832.5,5.766e-07,***
-Hybrid+Rerank vs. Hybrid RRF,hybrid_rerank,hybrid_rrf,precision@10,0.179,0.145,0.034,23.45,5.8842,1.672e-08,97.0,2.429e-07,***
-Hybrid+Rerank vs. Hybrid RRF,hybrid_rerank,hybrid_rrf,recall@10,0.4606,0.4132,0.0473,11.45,3.7041,0.0002747,124.5,1.173e-06,***
-Hybrid+Rerank vs. Hybrid RRF,hybrid_rerank,hybrid_rrf,mrr@10,0.5207,0.4632,0.0575,12.41,2.8803,0.004409,1090.0,0.00458,**
-Hybrid+Rerank vs. Hybrid RRF,hybrid_rerank,hybrid_rrf,ndcg@10,0.4282,0.3702,0.058,15.68,4.6144,7.055e-06,1389.0,9.317e-08,***
+Hybrid RRF vs. BM25 (Raw),hybrid_rrf,bm25_raw,precision@10,0.218,0.1785,0.0395,22.13,2.6906,0.007739,1879.5,0.002511,**
+Hybrid RRF vs. BM25 (Raw),hybrid_rrf,bm25_raw,recall@10,0.5364,0.4406,0.0958,21.75,3.7942,0.0001965,1769.0,0.0007619,***
+Hybrid RRF vs. BM25 (Raw),hybrid_rrf,bm25_raw,mrr@10,0.5879,0.4179,0.17,40.69,5.8922,1.605e-08,1114.5,5.383e-08,***
+Hybrid RRF vs. BM25 (Raw),hybrid_rrf,bm25_raw,ndcg@10,0.5023,0.3894,0.1129,29.0,4.6851,5.179e-06,3164.0,1.701e-05,***
+Hybrid RRF vs. BM25 (Normalized),hybrid_rrf,bm25_normalized,precision@10,0.218,0.2085,0.0095,4.56,0.8517,0.3954,2013.0,0.5062,ns
+Hybrid RRF vs. BM25 (Normalized),hybrid_rrf,bm25_normalized,recall@10,0.5364,0.5097,0.0267,5.25,1.4861,0.1388,1936.0,0.3382,ns
+Hybrid RRF vs. BM25 (Normalized),hybrid_rrf,bm25_normalized,mrr@10,0.5879,0.491,0.0969,19.74,4.1436,5.054e-05,1115.5,6.588e-05,***
+Hybrid RRF vs. BM25 (Normalized),hybrid_rrf,bm25_normalized,ndcg@10,0.5023,0.4631,0.0392,8.45,2.2836,0.02345,3725.5,0.04281,*
+Hybrid RRF vs. Multilingual-E5,hybrid_rrf,semantic_e5,precision@10,0.218,0.179,0.039,21.79,4.2728,2.991e-05,1021.5,2.684e-06,***
+Hybrid RRF vs. Multilingual-E5,hybrid_rrf,semantic_e5,recall@10,0.5364,0.4488,0.0876,19.51,4.9866,1.335e-06,843.0,8.924e-08,***
+Hybrid RRF vs. Multilingual-E5,hybrid_rrf,semantic_e5,mrr@10,0.5879,0.4776,0.1103,23.1,4.4108,1.685e-05,1387.0,1.302e-05,***
+Hybrid RRF vs. Multilingual-E5,hybrid_rrf,semantic_e5,ndcg@10,0.5023,0.3964,0.1058,26.69,6.2421,2.556e-09,2176.0,7.683e-10,***
+Hybrid+Rerank vs. BM25 (Raw),hybrid_rerank,bm25_raw,precision@10,0.2505,0.1785,0.072,40.34,5.009,1.204e-06,1159.0,3.144e-07,***
+Hybrid+Rerank vs. BM25 (Raw),hybrid_rerank,bm25_raw,recall@10,0.5703,0.4406,0.1297,29.44,5.1456,6.373e-07,1223.0,9.75e-07,***
+Hybrid+Rerank vs. BM25 (Raw),hybrid_rerank,bm25_raw,mrr@10,0.5644,0.4179,0.1466,35.08,4.4734,1.293e-05,2230.5,3.922e-05,***
+Hybrid+Rerank vs. BM25 (Raw),hybrid_rerank,bm25_raw,ndcg@10,0.5124,0.3894,0.123,31.6,4.945,1.615e-06,3498.5,8.437e-06,***
+Hybrid+Rerank vs. Multilingual-E5,hybrid_rerank,semantic_e5,precision@10,0.2505,0.179,0.0715,39.94,7.216,1.101e-11,725.5,2.319e-11,***
+Hybrid+Rerank vs. Multilingual-E5,hybrid_rerank,semantic_e5,recall@10,0.5703,0.4488,0.1215,27.06,6.1168,4.974e-09,848.0,3.435e-10,***
+Hybrid+Rerank vs. Multilingual-E5,hybrid_rerank,semantic_e5,mrr@10,0.5644,0.4776,0.0869,18.19,3.2539,0.001337,1997.0,0.001606,**
+Hybrid+Rerank vs. Multilingual-E5,hybrid_rerank,semantic_e5,ndcg@10,0.5124,0.3964,0.116,29.25,6.2281,2.754e-09,2565.0,1.016e-08,***
+Hybrid+Rerank vs. Hybrid RRF,hybrid_rerank,hybrid_rrf,precision@10,0.2505,0.218,0.0325,14.91,5.0342,1.071e-06,538.5,4.181e-06,***
+Hybrid+Rerank vs. Hybrid RRF,hybrid_rerank,hybrid_rrf,recall@10,0.5703,0.5364,0.0339,6.32,2.3278,0.02093,701.0,0.0002138,*
+Hybrid+Rerank vs. Hybrid RRF,hybrid_rerank,hybrid_rrf,mrr@10,0.5644,0.5879,-0.0234,-3.99,-1.0841,0.2796,1760.0,0.4093,ns
+Hybrid+Rerank vs. Hybrid RRF,hybrid_rerank,hybrid_rrf,ndcg@10,0.5124,0.5023,0.0101,2.02,0.7147,0.4756,3931.0,0.04956,ns

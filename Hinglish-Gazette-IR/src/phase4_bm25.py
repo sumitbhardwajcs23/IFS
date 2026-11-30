@@ -10,33 +10,50 @@ import numpy as np
 from rank_bm25 import BM25Okapi
 
 from src.config import BM25_INDEX_PATH, CHUNKS_JSONL_PATH
-from src.phase3_normalizer import HinglishNormalizer, tokenize_document_for_bm25
+from src.phase3_normalizer import (
+    HinglishNormalizer,
+    build_devanagari_phonetic_vocab,
+    tokenize_document_for_bm25,
+)
 from src.storage import read_jsonl
 
 
 class BM25Retriever:
-    """BM25Okapi keyword retriever with optional Phase 3 Hinglish normalization."""
+    """BM25Okapi keyword retriever with optional Phase 3/9D Hinglish normalization."""
 
-    def __init__(self, chunks: list[dict[str, Any]], bm25: BM25Okapi) -> None:
+    def __init__(
+        self,
+        chunks: list[dict[str, Any]],
+        bm25: BM25Okapi,
+        dev_phonetic_vocab: dict[str, list[str]] | None = None,
+    ) -> None:
         self.chunks = chunks
         self.bm25 = bm25
-        self.normalizer = HinglishNormalizer()
+        self.dev_phonetic_vocab = dev_phonetic_vocab or {}
+        self.normalizer = HinglishNormalizer(dev_phonetic_vocab=self.dev_phonetic_vocab)
 
     @classmethod
     def build_from_chunks(cls, chunks: list[dict[str, Any]]) -> "BM25Retriever":
-        tokenized_corpus = [
-            tokenize_document_for_bm25(
-                f"{c.get('title', '')} {c.get('ministry', '')} {c.get('retrieval_text', c['text'])}"
-            )
+        corpus_texts = [
+            f"{c.get('title', '')} {c.get('ministry', '')} {c.get('retrieval_text', c['text'])}"
             for c in chunks
         ]
+        tokenized_corpus = [tokenize_document_for_bm25(txt) for txt in corpus_texts]
+        dev_vocab = build_devanagari_phonetic_vocab(corpus_texts)
         bm25 = BM25Okapi(tokenized_corpus)
-        return cls(chunks=chunks, bm25=bm25)
+        return cls(chunks=chunks, bm25=bm25, dev_phonetic_vocab=dev_vocab)
 
     def save(self, path: Path = BM25_INDEX_PATH) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("wb") as handle:
-            pickle.dump({"chunks": self.chunks, "bm25": self.bm25}, handle)
+            pickle.dump(
+                {
+                    "chunks": self.chunks,
+                    "bm25": self.bm25,
+                    "dev_phonetic_vocab": self.dev_phonetic_vocab,
+                },
+                handle,
+            )
 
     @classmethod
     def load(
@@ -47,7 +64,11 @@ class BM25Retriever:
         if index_path.exists():
             with index_path.open("rb") as handle:
                 payload = pickle.load(handle)
-            return cls(chunks=payload["chunks"], bm25=payload["bm25"])
+            return cls(
+                chunks=payload["chunks"],
+                bm25=payload["bm25"],
+                dev_phonetic_vocab=payload.get("dev_phonetic_vocab"),
+            )
         chunks = read_jsonl(chunks_path)
         retriever = cls.build_from_chunks(chunks)
         retriever.save(index_path)

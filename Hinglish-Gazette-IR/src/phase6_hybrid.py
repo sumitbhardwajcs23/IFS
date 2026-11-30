@@ -77,7 +77,10 @@ class HybridRetriever:
         self.rrf_k = rrf_k
         self.bm25_weight = bm25_weight
         self.semantic_weight = semantic_weight
-        self.normalizer = HinglishNormalizer()
+        dev_vocab = getattr(bm25_retriever, "dev_phonetic_vocab", None) or {}
+        self.normalizer = HinglishNormalizer(dev_phonetic_vocab=dev_vocab)
+        if getattr(self.semantic, "normalizer", None) is not None and dev_vocab:
+            self.semantic.normalizer.dev_phonetic_vocab = dev_vocab
 
     def search(
         self,

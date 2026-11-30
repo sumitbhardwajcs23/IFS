@@ -9,11 +9,11 @@
 \toprule
 System & P@10 & R@10 & MRR@10 & nDCG@10 & Latency (ms) \\
 \midrule
-BM25 (Raw Baseline) & 0.0925 & 0.2719 & 0.2305 & 0.2246 & 10.39 \\
-BM25 + Phonetic/Dialect & 0.1025 & 0.2989 & 0.2632 & 0.2548 & 16.17 \\
-Multilingual-E5 Semantic & 0.1375 & 0.3789 & 0.4224 & 0.3350 & 19.85 \\
-Proposed Hybrid RRF & 0.1450 & 0.4132 & 0.4632 & 0.3702 & 34.97 \\
-Hybrid RRF + Reranker & \textbf{0.1790} & \textbf{0.4606} & \textbf{0.5207} & \textbf{0.4282} & 991.52 \\
+BM25 (Raw Baseline) & 0.1785 & 0.4406 & 0.4179 & 0.3894 & 11.36 \\
+BM25 + Phonetic/Dialect & 0.2085 & 0.5097 & 0.4910 & 0.4631 & 23.41 \\
+Multilingual-E5 Semantic & 0.1790 & 0.4488 & 0.4776 & 0.3964 & 23.56 \\
+Proposed Hybrid RRF & 0.2180 & 0.5364 & \textbf{0.5879} & 0.5023 & 46.26 \\
+Hybrid RRF + Reranker & \textbf{0.2505} & \textbf{0.5703} & 0.5644 & \textbf{0.5124} & 1272.34 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -26,11 +26,11 @@ Hybrid RRF + Reranker & \textbf{0.1790} & \textbf{0.4606} & \textbf{0.5207} & \t
 \toprule
 System & dialect\_regional & informal\_question & normal\_hinglish & phonetic\_typo \\
 \midrule
-BM25 (Raw Baseline) & 0.1975 & 0.2652 & 0.2255 & 0.2102 \\
-BM25 + Phonetic/Dialect & 0.2376 & 0.2895 & 0.2331 & 0.2589 \\
-Multilingual-E5 Semantic & 0.2312 & 0.3631 & 0.4516 & 0.2943 \\
-Proposed Hybrid RRF & 0.3041 & 0.3879 & 0.4340 & 0.3549 \\
-Hybrid RRF + Reranker & 0.3509 & 0.4459 & 0.5011 & 0.4151 \\
+BM25 (Raw Baseline) & 0.2836 & 0.3827 & 0.2906 & 0.6006 \\
+BM25 + Phonetic/Dialect & 0.3340 & 0.5017 & 0.4244 & 0.5923 \\
+Multilingual-E5 Semantic & 0.2834 & 0.4119 & 0.4844 & 0.4061 \\
+Proposed Hybrid RRF & 0.3818 & 0.5344 & 0.5221 & 0.5707 \\
+Hybrid RRF + Reranker & 0.4077 & 0.5328 & 0.5552 & 0.5539 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -43,18 +43,18 @@ Hybrid RRF + Reranker & 0.3509 & 0.4459 & 0.5011 & 0.4151 \\
 \toprule
 Comparison & Metric & $\Delta$ (\%) & $t$-stat & $p$-value & Sig. \\
 \midrule
-Hybrid RRF vs. BM25 (Raw) & mrr@10 & +100.94\% & 7.95 & 1.34e-13 & *** \\
-Hybrid RRF vs. BM25 (Raw) & ndcg@10 & +64.84\% & 7.02 & 3.40e-11 & *** \\
-Hybrid RRF vs. BM25 (Normalized) & mrr@10 & +76.01\% & 6.99 & 4.10e-11 & *** \\
-Hybrid RRF vs. BM25 (Normalized) & ndcg@10 & +45.31\% & 5.74 & 3.47e-08 & *** \\
-Hybrid RRF vs. Multilingual-E5 & mrr@10 & +9.67\% & 1.89 & 6.04e-02 & ns \\
-Hybrid RRF vs. Multilingual-E5 & ndcg@10 & +10.50\% & 2.25 & 2.58e-02 & * \\
-Hybrid+Rerank vs. BM25 (Raw) & mrr@10 & +125.88\% & 9.41 & 1.21e-17 & *** \\
-Hybrid+Rerank vs. BM25 (Raw) & ndcg@10 & +90.67\% & 9.26 & 3.42e-17 & *** \\
-Hybrid+Rerank vs. Multilingual-E5 & mrr@10 & +23.27\% & 4.06 & 6.99e-05 & *** \\
-Hybrid+Rerank vs. Multilingual-E5 & ndcg@10 & +27.82\% & 5.29 & 3.27e-07 & *** \\
-Hybrid+Rerank vs. Hybrid RRF & mrr@10 & +12.41\% & 2.88 & 4.41e-03 & ** \\
-Hybrid+Rerank vs. Hybrid RRF & ndcg@10 & +15.68\% & 4.61 & 7.06e-06 & *** \\
+Hybrid RRF vs. BM25 (Raw) & mrr@10 & +40.69\% & 5.89 & 1.61e-08 & *** \\
+Hybrid RRF vs. BM25 (Raw) & ndcg@10 & +29.00\% & 4.69 & 5.18e-06 & *** \\
+Hybrid RRF vs. BM25 (Normalized) & mrr@10 & +19.74\% & 4.14 & 5.05e-05 & *** \\
+Hybrid RRF vs. BM25 (Normalized) & ndcg@10 & +8.45\% & 2.28 & 2.34e-02 & * \\
+Hybrid RRF vs. Multilingual-E5 & mrr@10 & +23.10\% & 4.41 & 1.68e-05 & *** \\
+Hybrid RRF vs. Multilingual-E5 & ndcg@10 & +26.69\% & 6.24 & 2.56e-09 & *** \\
+Hybrid+Rerank vs. BM25 (Raw) & mrr@10 & +35.08\% & 4.47 & 1.29e-05 & *** \\
+Hybrid+Rerank vs. BM25 (Raw) & ndcg@10 & +31.60\% & 4.95 & 1.61e-06 & *** \\
+Hybrid+Rerank vs. Multilingual-E5 & mrr@10 & +18.19\% & 3.25 & 1.34e-03 & ** \\
+Hybrid+Rerank vs. Multilingual-E5 & ndcg@10 & +29.25\% & 6.23 & 2.75e-09 & *** \\
+Hybrid+Rerank vs. Hybrid RRF & mrr@10 & -3.99\% & -1.08 & 2.80e-01 & ns \\
+Hybrid+Rerank vs. Hybrid RRF & ndcg@10 & +2.02\% & 0.71 & 4.76e-01 & ns \\
 \bottomrule
 \end{tabular}
 \end{table}

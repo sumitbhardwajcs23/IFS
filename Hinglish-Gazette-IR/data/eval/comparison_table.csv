@@ -1,6 +1,6 @@
 system_key,system,num_queries,precision@10,recall@10,mrr@10,ndcg@10,avg_latency_ms
-bm25_raw,BM25 (Raw Baseline),200,0.0925,0.2719,0.2305,0.2246,10.39
-bm25_normalized,BM25 + Phonetic/Dialect,200,0.1025,0.2989,0.2632,0.2548,16.17
-semantic_e5,Multilingual-E5 Semantic,200,0.1375,0.3789,0.4224,0.335,19.85
-hybrid_rrf,Proposed Hybrid RRF,200,0.145,0.4132,0.4632,0.3702,34.97
-hybrid_rerank,Hybrid RRF + Reranker,200,0.179,0.4606,0.5207,0.4282,991.52
+bm25_raw,BM25 (Raw Baseline),200,0.1785,0.4406,0.4179,0.3894,11.36
+bm25_normalized,BM25 + Phonetic/Dialect,200,0.2085,0.5097,0.491,0.4631,23.41
+semantic_e5,Multilingual-E5 Semantic,200,0.179,0.4488,0.4776,0.3964,23.56
+hybrid_rrf,Proposed Hybrid RRF,200,0.218,0.5364,0.5879,0.5023,46.26
+hybrid_rerank,Hybrid RRF + Reranker,200,0.2505,0.5703,0.5644,0.5124,1272.34

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import difflib
 import re
+from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass
 from typing import Any
 
@@ -145,6 +146,60 @@ HINGLISH_GAZETTE_LEXICON: dict[str, list[str]] = {
     "umr": ["age", "आयु"],
     "aayu": ["age", "आयु"],
 
+    # Phase 9D expanded Gazette & regional dialect vocabulary
+    "halafnama": ["affidavit", "oath", "शपथ-पत्र", "शपथ"],
+    "kagaz": ["document", "certificate", "record", "अभिलेख", "प्रमाण-पत्र"],
+    "kagazat": ["documents", "certificates", "records", "अभिलेख", "प्रमाण-पत्र"],
+    "janch": ["verification", "inspection", "निरीक्षण", "जांच"],
+    "jurm": ["crime", "offence", "अपराध"],
+    "apradh": ["crime", "offence", "अपराध"],
+    "mukadma": ["prosecution", "case", "अभियोजन"],
+    "abhiyojan": ["prosecution", "अभियोजन"],
+    "jurmana": ["fine", "penalty", "अर्थदण्ड"],
+    "arthdand": ["fine", "penalty", "अर्थदण्ड"],
+    "naksha": ["map", "plan", "मानचित्र"],
+    "manchitra": ["map", "plan", "मानचित्र"],
+    "makan": ["building", "house", "भवन", "मकान"],
+    "bhavan": ["building", "भवन"],
+    "ghar": ["house", "residential", "भवन", "आवासीय"],
+    "theka": ["contract", "ठेका"],
+    "thekedar": ["contractor", "ठेकेदार"],
+    "jamanat": ["security", "deposit", "जमानत"],
+    "radd": ["cancelled", "cancellation", "निरस्त"],
+    "nirast": ["cancelled", "निरस्त"],
+    "safai": ["sanitation", "cleaning", "स्वच्छता", "सफाई"],
+    "swachhata": ["sanitation", "स्वच्छता"],
+    "kachra": ["waste", "sludge", "septage", "फीकल स्लज"],
+    "samjhauta": ["agreement", "mou", "एमओयू", "समझौता"],
+    "varishtha": ["seniority", "ज्येष्ठता"],
+    "jyeshthata": ["seniority", "ज्येष्ठता"],
+    "rakba": ["area", "hectare", "क्षेत्रफल", "हेक्टेयर"],
+    "kshetrafal": ["area", "hectare", "क्षेत्रफल"],
+    "visthapit": ["displaced", "rehabilitation", "विस्थापित", "पुनर्वासन"],
+    "samvidhan": ["constitution", "संविधान"],
+    "anuchhed": ["article", "clause", "अनुच्छेद"],
+    "anuvad": ["translation", "अनुवाद"],
+    "akhbar": ["newspaper", "समाचार-पत्र"],
+    "samachar": ["newspaper", "समाचार-पत्र"],
+    "dukan": ["shop", "trade", "license", "लाइसेन्स"],
+    "vyapar": ["trade", "business", "license", "लाइसेन्स"],
+    "jaanwar": ["cattle", "animal", "पशु"],
+    "pashu": ["cattle", "animal", "पशु"],
+    "qasba": ["town", "nagar panchayat", "नगर पंचायत"],
+    "hakim": ["medical", "ayurvedic", "आयुर्वेद", "चिकित्सा"],
+    "katoti": ["deduction", "percent", "प्रतिशत"],
+    "sudhar": ["correction", "amendment", "संशोधन", "सही"],
+    "rajpatra": ["gazette", "राजपत्र", "गजट"],
+    "sajhedari": ["partnership", "साझेदारी"],
+    "chanda": ["subscription", "चन्दा"],
+    "keemat": ["price", "rate", "मूल्य"],
+    "pariviksha": ["probation", "परिवीक्षा"],
+    "upvidhi": ["bylaws", "bylaw", "उपविधि"],
+    "laisens": ["license", "लाइसेन्स"],
+    "namantaran": ["mutation", "transfer", "नामान्तरण"],
+    "sampatti": ["property", "सम्पत्ति"],
+    "hastantaran": ["transfer", "हस्तान्तरण"],
+
     # Common English spelling variations found in Hinglish typing
     "benifit": ["benefit", "benefits"],
     "benifits": ["benefits", "benefit"],
@@ -169,17 +224,17 @@ _DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
 
 
 def hinglish_phonetic_key(token: str) -> str:
-    """Compute a phonetic signature tailored to Romanized Hindi + English spelling variants."""
+    """Compute a phonetic signature aligned across Romanized Hindi, English variants, and Devanagari."""
     word = re.sub(r"[^a-z0-9]", "", token.lower())
-    if not word:
-        return ""
-    if word.isdigit():
+    if not word or word.isdigit():
         return word
 
-    # Normalize aspirated & consonant clusters common in Hinglish transliteration
+    # Preserve Hindi 'ch'/'chh' before applying English soft/hard 'c' rules
+    word = word.replace("chh", "\uE010").replace("ch", "\uE010")
+    word = re.sub(r"c(?=[eiy])", "s", word).replace("c", "k")
+    word = word.replace("\uE010", "c")
+
     replacements = [
-        ("chh", "c"),
-        ("ch", "c"),
         ("sh", "s"),
         ("bh", "b"),
         ("ph", "f"),
@@ -188,40 +243,104 @@ def hinglish_phonetic_key(token: str) -> str:
         ("jh", "j"),
         ("th", "t"),
         ("dh", "d"),
-        ("ksh", "x"),
-        ("gya", "g"),
+        ("ksh", "ks"),
+        ("x", "ks"),
+        ("gya", "gy"),
+        ("jya", "gy"),
         ("ee", "i"),
         ("ii", "i"),
         ("oo", "u"),
         ("uu", "u"),
         ("aa", "a"),
         ("ai", "e"),
-        ("ay", "e"),
         ("au", "o"),
         ("aw", "o"),
         ("w", "v"),
         ("z", "j"),
         ("q", "k"),
-        ("x", "ks"),
     ]
     for src, dst in replacements:
         word = word.replace(src, dst)
 
-    # Soft c -> s before front vowels, else k
-    word = re.sub(r"c(?=[eiy])", "s", word)
-    word = word.replace("c", "k")
-
-    # Collapse consecutive duplicate characters (e.g. chhutti -> cuti)
     word = re.sub(r"(.)\1+", r"\1", word)
 
-    # Keep leading vowel if present, drop medial/trailing vowels for consonant skeleton
     if len(word) > 2:
         head, tail = word[0], re.sub(r"[aeiou]", "", word[1:])
-        skeleton = head + tail
+        skeleton = re.sub(r"(.)\1+", r"\1", head + tail)
     else:
         skeleton = word
 
     return skeleton or word
+
+
+_DEV_VOWELS: dict[str, str] = {
+    "अ": "a", "आ": "a", "इ": "i", "ई": "i", "उ": "u", "ऊ": "u",
+    "ऋ": "r", "ए": "e", "ऐ": "e", "ओ": "o", "औ": "o", "ऑ": "o",
+}
+
+_DEV_CONSONANTS: dict[str, str] = {
+    "क": "k", "क़": "k", "ख": "k", "ख़": "k", "ग": "g", "ग़": "g", "घ": "g", "ङ": "n",
+    "च": "c", "छ": "c", "ज": "j", "ज़": "j", "झ": "j", "ञ": "n",
+    "ट": "t", "ठ": "t", "ड": "d", "ड़": "r", "ढ": "d", "ढ़": "r", "ण": "n",
+    "त": "t", "थ": "t", "द": "d", "ध": "d", "न": "n",
+    "प": "p", "फ": "f", "फ़": "f", "ब": "b", "भ": "b", "म": "m",
+    "य": "y", "र": "r", "ल": "l", "ळ": "l", "व": "v",
+    "श": "s", "ष": "s", "स": "s", "ह": "h",
+    "ं": "n", "ँ": "n", "ः": "",
+}
+
+
+def devanagari_to_phonetic_key(word: str) -> str:
+    """Map a Unicode Devanagari token to the same phonetic skeleton as `hinglish_phonetic_key`."""
+    if not word:
+        return ""
+    w = (
+        word.replace("क्ष", "ks")
+        .replace("त्र", "tr")
+        .replace("ज्ञ", "gy")
+        .replace("श्र", "sr")
+        .replace("क्\u094dष", "ks")
+        .replace("ज्\u094dञ", "gy")
+        .replace("त्\u094dर", "tr")
+        .replace("श्\u094dर", "sr")
+    )
+    out: list[str] = []
+    for idx, ch in enumerate(w):
+        if idx == 0 and ch in _DEV_VOWELS:
+            out.append(_DEV_VOWELS[ch])
+        elif ch in _DEV_CONSONANTS:
+            out.append(_DEV_CONSONANTS[ch])
+        elif "a" <= ch <= "z":
+            out.append(ch)
+    res = "".join(out)
+    return re.sub(r"(.)\1+", r"\1", res)
+
+
+def build_devanagari_phonetic_vocab(
+    texts: list[str],
+    min_key_len: int = 3,
+    top_n_per_key: int = 2,
+) -> dict[str, list[str]]:
+    """Index Devanagari corpus vocabulary by phonetic skeleton (ordered by corpus frequency)."""
+    freq: Counter[str] = Counter()
+    for text in texts:
+        for tok in _TOKEN_RE.findall(text or ""):
+            if _DEVANAGARI_RE.search(tok) and len(tok) >= 3:
+                freq[tok] += 1
+
+    grouped: dict[str, list[tuple[int, str]]] = defaultdict(list)
+    for dev_word, count in freq.items():
+        if count < 2:
+            continue
+        pk = devanagari_to_phonetic_key(dev_word)
+        if len(pk) >= min_key_len:
+            grouped[pk].append((count, dev_word))
+
+    vocab: dict[str, list[str]] = {}
+    for pk, entries in grouped.items():
+        entries.sort(reverse=True)
+        vocab[pk] = [w for _, w in entries[:top_n_per_key]]
+    return vocab
 
 
 # Precompute phonetic lookup index over HINGLISH_GAZETTE_LEXICON keys
@@ -278,11 +397,19 @@ class NormalizedQuery:
 
 
 class HinglishNormalizer:
-    """Phonetic and dialect-aware normalizer for code-mixed Hinglish Gazette queries."""
+    """Phonetic, dialect-aware, and reverse-transliterating normalizer for Hinglish queries."""
 
-    def normalize(self, query: str) -> NormalizedQuery:
+    def __init__(self, dev_phonetic_vocab: dict[str, list[str]] | None = None) -> None:
+        self.dev_phonetic_vocab = dev_phonetic_vocab or {}
+
+    def normalize(
+        self,
+        query: str,
+        dev_phonetic_vocab: dict[str, list[str]] | None = None,
+    ) -> NormalizedQuery:
         cleaned = re.sub(r"\s+", " ", (query or "").strip())
         raw_tokens = _TOKEN_RE.findall(cleaned)
+        dev_vocab = dev_phonetic_vocab if dev_phonetic_vocab is not None else self.dev_phonetic_vocab
 
         corrected_tokens: list[str] = []
         dialect_expansions: dict[str, list[str]] = {}
@@ -304,6 +431,10 @@ class HinglishNormalizer:
             if _DEVANAGARI_RE.search(tok):
                 corrected_tokens.append(tok)
                 add_bm25(tok)
+                if len(tok) >= 3:
+                    dpk = devanagari_to_phonetic_key(tok)
+                    if len(dpk) >= 3:
+                        add_bm25(f"ph_{dpk}")
                 continue
 
             lower = tok.lower()
@@ -325,6 +456,10 @@ class HinglishNormalizer:
                 for exp in expansions:
                     for sub_tok in _TOKEN_RE.findall(exp):
                         add_bm25(sub_tok)
+                        if _DEVANAGARI_RE.search(sub_tok) and len(sub_tok) >= 3:
+                            dpk = devanagari_to_phonetic_key(sub_tok)
+                            if len(dpk) >= 3:
+                                add_bm25(f"ph_{dpk}")
                     if exp not in seen_hints:
                         seen_hints.add(exp)
                         semantic_hints.append(exp)
@@ -332,14 +467,24 @@ class HinglishNormalizer:
                 corrected_tokens.append(lower)
                 add_bm25(lower)
 
-            # Include phonetic skeleton for Latin words >= 4 chars for fuzzy BM25 matching
+            # Include phonetic skeleton and corpus-anchored reverse Devanagari transliteration
             if len(lower) >= 4 and not lower.isdigit():
                 pk = hinglish_phonetic_key(lower)
                 if pk and len(pk) >= 3:
                     add_bm25(f"ph_{pk}")
+                    if dev_vocab and pk in dev_vocab:
+                        dev_matches = dev_vocab[pk]
+                        explanation.append(
+                            f"Reverse transliteration: '{lower}' -> {', '.join(dev_matches)}"
+                        )
+                        for dm in dev_matches:
+                            add_bm25(dm)
+                            if dm not in seen_hints:
+                                seen_hints.add(dm)
+                                semantic_hints.append(dm)
 
         if semantic_hints:
-            semantic_query = f"{cleaned} ({', '.join(semantic_hints[:14])})"
+            semantic_query = f"{cleaned} ({', '.join(semantic_hints[:16])})"
         else:
             semantic_query = cleaned
 
@@ -357,12 +502,16 @@ class HinglishNormalizer:
 
 
 def tokenize_document_for_bm25(text: str) -> list[str]:
-    """Tokenize Gazette passage text into normalized words + phonetic signatures."""
+    """Tokenize Gazette passage text into normalized words + cross-script phonetic signatures."""
     tokens = _TOKEN_RE.findall(text or "")
     out: list[str] = []
     for tok in tokens:
         if _DEVANAGARI_RE.search(tok):
             out.append(tok)
+            if len(tok) >= 3:
+                dpk = devanagari_to_phonetic_key(tok)
+                if len(dpk) >= 3:
+                    out.append(f"ph_{dpk}")
             continue
         lower = tok.lower()
         if lower in HINGLISH_STOPWORDS or len(lower) <= 1:
