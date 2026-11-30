@@ -408,8 +408,18 @@ def main() -> None:
 
         st.divider()
         st.subheader("200-Query Benchmark")
-        st.metric("Hybrid RRF MRR@10", "0.5879", "+40.7% vs Raw BM25")
-        st.metric("Reranked nDCG@10", "0.5124", "+31.6% vs Raw BM25")
+        if EVAL_RESULTS_PATH.exists():
+            _ev = json.loads(EVAL_RESULTS_PATH.read_text(encoding="utf-8"))
+            _by_k = {r["system_key"]: r for r in _ev.get("summary", [])}
+            _imp = _ev.get("improvements_pct", {})
+            if "hybrid_rrf" in _by_k:
+                _mrr = _by_k["hybrid_rrf"]["mrr@10"]
+                _mrr_g = _imp.get("vs_bm25_raw", {}).get("mrr@10", 0.0)
+                st.metric("Hybrid RRF MRR@10", f"{_mrr:.4f}", f"+{_mrr_g:.1f}% vs Raw BM25")
+            if "hybrid_rerank" in _by_k:
+                _ndcg = _by_k["hybrid_rerank"]["ndcg@10"]
+                _ndcg_g = _imp.get("rerank_vs_bm25_raw", {}).get("ndcg@10", 0.0)
+                st.metric("Reranked nDCG@10", f"{_ndcg:.4f}", f"+{_ndcg_g:.1f}% vs Raw BM25")
         st.caption(f"Mode: {'FastAPI REST' if api_up else 'Embedded Python'}")
 
     tab_search, tab_compare, tab_eval, tab_corpus = st.tabs(

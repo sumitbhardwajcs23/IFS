@@ -1,4 +1,4 @@
-  """Helper script to register newly added Gazette PDFs or import from a URL/CSV list."""
+"""Helper script to register newly added Gazette PDFs or import from a URL/CSV list."""
 
 from __future__ import annotations
 

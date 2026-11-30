@@ -58,9 +58,9 @@ def build_report_html() -> str:
     gains_rerank_sem = eval_data["improvements_pct"].get("rerank_vs_semantic_e5", {})
     gains_rerank_rrf = eval_data["improvements_pct"].get("rerank_vs_hybrid_rrf", {})
 
-    # Manifest rows HTML
+    # Manifest rows HTML (show up to 15 representative rows to keep report concise)
     manifest_tr = []
-    for _, r in manifest_df.iterrows():
+    for _, r in manifest_df.head(15).iterrows():
         manifest_tr.append(
             f"<tr>"
             f"<td><code>{_esc(r['doc_id'])}</code></td>"

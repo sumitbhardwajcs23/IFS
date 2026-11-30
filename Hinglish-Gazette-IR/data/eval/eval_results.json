@@ -7,51 +7,51 @@
       "system_key": "bm25_raw",
       "system": "BM25 (Raw Baseline)",
       "num_queries": 200,
-      "precision@10": 0.1785,
-      "recall@10": 0.4406,
-      "mrr@10": 0.4179,
-      "ndcg@10": 0.3894,
-      "avg_latency_ms": 11.36
+      "precision@10": 0.167,
+      "recall@10": 0.4121,
+      "mrr@10": 0.3887,
+      "ndcg@10": 0.3645,
+      "avg_latency_ms": 48.62
     },
     {
       "system_key": "bm25_normalized",
       "system": "BM25 + Phonetic/Dialect",
       "num_queries": 200,
-      "precision@10": 0.2085,
-      "recall@10": 0.5097,
-      "mrr@10": 0.491,
-      "ndcg@10": 0.4631,
-      "avg_latency_ms": 23.41
+      "precision@10": 0.195,
+      "recall@10": 0.476,
+      "mrr@10": 0.4691,
+      "ndcg@10": 0.4331,
+      "avg_latency_ms": 96.89
     },
     {
       "system_key": "semantic_e5",
       "system": "Multilingual-E5 Semantic",
       "num_queries": 200,
-      "precision@10": 0.179,
-      "recall@10": 0.4488,
-      "mrr@10": 0.4776,
-      "ndcg@10": 0.3964,
-      "avg_latency_ms": 23.56
+      "precision@10": 0.1625,
+      "recall@10": 0.4021,
+      "mrr@10": 0.4341,
+      "ndcg@10": 0.3564,
+      "avg_latency_ms": 54.97
     },
     {
       "system_key": "hybrid_rrf",
       "system": "Proposed Hybrid RRF",
       "num_queries": 200,
-      "precision@10": 0.218,
-      "recall@10": 0.5364,
-      "mrr@10": 0.5879,
-      "ndcg@10": 0.5023,
-      "avg_latency_ms": 46.26
+      "precision@10": 0.199,
+      "recall@10": 0.4961,
+      "mrr@10": 0.5461,
+      "ndcg@10": 0.4616,
+      "avg_latency_ms": 144.22
     },
     {
       "system_key": "hybrid_rerank",
       "system": "Hybrid RRF + Reranker",
       "num_queries": 200,
-      "precision@10": 0.2505,
-      "recall@10": 0.5703,
-      "mrr@10": 0.5644,
-      "ndcg@10": 0.5124,
-      "avg_latency_ms": 1272.34
+      "precision@10": 0.23,
+      "recall@10": 0.5181,
+      "mrr@10": 0.5331,
+      "ndcg@10": 0.4746,
+      "avg_latency_ms": 1697.77
     }
   ],
   "per_category": [
@@ -60,244 +60,244 @@
       "system": "BM25 (Raw Baseline)",
       "query_type": "dialect_regional",
       "num_queries": 50,
-      "precision@10": 0.134,
-      "recall@10": 0.3514,
-      "mrr@10": 0.2833,
-      "ndcg@10": 0.2836
+      "precision@10": 0.126,
+      "recall@10": 0.3115,
+      "mrr@10": 0.2464,
+      "ndcg@10": 0.2521
     },
     {
       "system_key": "bm25_raw",
       "system": "BM25 (Raw Baseline)",
       "query_type": "informal_question",
       "num_queries": 50,
-      "precision@10": 0.166,
-      "recall@10": 0.4287,
-      "mrr@10": 0.4012,
-      "ndcg@10": 0.3827
+      "precision@10": 0.156,
+      "recall@10": 0.4115,
+      "mrr@10": 0.3498,
+      "ndcg@10": 0.3517
     },
     {
       "system_key": "bm25_raw",
       "system": "BM25 (Raw Baseline)",
       "query_type": "normal_hinglish",
+      "num_queries": 50,
+      "precision@10": 0.106,
+      "recall@10": 0.3304,
+      "mrr@10": 0.3052,
+      "ndcg@10": 0.2822
+    },
+    {
+      "system_key": "bm25_raw",
+      "system": "BM25 (Raw Baseline)",
+      "query_type": "phonetic_typo",
+      "num_queries": 50,
+      "precision@10": 0.28,
+      "recall@10": 0.5949,
+      "mrr@10": 0.6534,
+      "ndcg@10": 0.5719
+    },
+    {
+      "system_key": "bm25_normalized",
+      "system": "BM25 + Phonetic/Dialect",
+      "query_type": "dialect_regional",
+      "num_queries": 50,
+      "precision@10": 0.122,
+      "recall@10": 0.335,
+      "mrr@10": 0.3044,
+      "ndcg@10": 0.28
+    },
+    {
+      "system_key": "bm25_normalized",
+      "system": "BM25 + Phonetic/Dialect",
+      "query_type": "informal_question",
+      "num_queries": 50,
+      "precision@10": 0.204,
+      "recall@10": 0.5077,
+      "mrr@10": 0.5339,
+      "ndcg@10": 0.4797
+    },
+    {
+      "system_key": "bm25_normalized",
+      "system": "BM25 + Phonetic/Dialect",
+      "query_type": "normal_hinglish",
+      "num_queries": 50,
+      "precision@10": 0.172,
+      "recall@10": 0.4369,
+      "mrr@10": 0.4207,
+      "ndcg@10": 0.3997
+    },
+    {
+      "system_key": "bm25_normalized",
+      "system": "BM25 + Phonetic/Dialect",
+      "query_type": "phonetic_typo",
+      "num_queries": 50,
+      "precision@10": 0.282,
+      "recall@10": 0.6245,
+      "mrr@10": 0.6173,
+      "ndcg@10": 0.5729
+    },
+    {
+      "system_key": "semantic_e5",
+      "system": "Multilingual-E5 Semantic",
+      "query_type": "dialect_regional",
       "num_queries": 50,
       "precision@10": 0.114,
-      "recall@10": 0.362,
-      "mrr@10": 0.3005,
-      "ndcg@10": 0.2906
+      "recall@10": 0.2718,
+      "mrr@10": 0.3211,
+      "ndcg@10": 0.2336
     },
     {
-      "system_key": "bm25_raw",
-      "system": "BM25 (Raw Baseline)",
-      "query_type": "phonetic_typo",
-      "num_queries": 50,
-      "precision@10": 0.3,
-      "recall@10": 0.6202,
-      "mrr@10": 0.6864,
-      "ndcg@10": 0.6006
-    },
-    {
-      "system_key": "bm25_normalized",
-      "system": "BM25 + Phonetic/Dialect",
-      "query_type": "dialect_regional",
-      "num_queries": 50,
-      "precision@10": 0.148,
-      "recall@10": 0.3877,
-      "mrr@10": 0.3419,
-      "ndcg@10": 0.334
-    },
-    {
-      "system_key": "bm25_normalized",
-      "system": "BM25 + Phonetic/Dialect",
+      "system_key": "semantic_e5",
+      "system": "Multilingual-E5 Semantic",
       "query_type": "informal_question",
       "num_queries": 50,
-      "precision@10": 0.218,
-      "recall@10": 0.5458,
-      "mrr@10": 0.5393,
-      "ndcg@10": 0.5017
+      "precision@10": 0.15,
+      "recall@10": 0.4305,
+      "mrr@10": 0.4699,
+      "ndcg@10": 0.3815
     },
     {
-      "system_key": "bm25_normalized",
-      "system": "BM25 + Phonetic/Dialect",
+      "system_key": "semantic_e5",
+      "system": "Multilingual-E5 Semantic",
       "query_type": "normal_hinglish",
+      "num_queries": 50,
+      "precision@10": 0.208,
+      "recall@10": 0.494,
+      "mrr@10": 0.5404,
+      "ndcg@10": 0.4616
+    },
+    {
+      "system_key": "semantic_e5",
+      "system": "Multilingual-E5 Semantic",
+      "query_type": "phonetic_typo",
       "num_queries": 50,
       "precision@10": 0.178,
-      "recall@10": 0.4716,
-      "mrr@10": 0.4405,
-      "ndcg@10": 0.4244
-    },
-    {
-      "system_key": "bm25_normalized",
-      "system": "BM25 + Phonetic/Dialect",
-      "query_type": "phonetic_typo",
-      "num_queries": 50,
-      "precision@10": 0.29,
-      "recall@10": 0.6335,
-      "mrr@10": 0.6422,
-      "ndcg@10": 0.5923
-    },
-    {
-      "system_key": "semantic_e5",
-      "system": "Multilingual-E5 Semantic",
-      "query_type": "dialect_regional",
-      "num_queries": 50,
-      "precision@10": 0.134,
-      "recall@10": 0.3508,
-      "mrr@10": 0.364,
-      "ndcg@10": 0.2834
-    },
-    {
-      "system_key": "semantic_e5",
-      "system": "Multilingual-E5 Semantic",
-      "query_type": "informal_question",
-      "num_queries": 50,
-      "precision@10": 0.166,
-      "recall@10": 0.4593,
-      "mrr@10": 0.5014,
-      "ndcg@10": 0.4119
-    },
-    {
-      "system_key": "semantic_e5",
-      "system": "Multilingual-E5 Semantic",
-      "query_type": "normal_hinglish",
-      "num_queries": 50,
-      "precision@10": 0.22,
-      "recall@10": 0.5282,
-      "mrr@10": 0.5511,
-      "ndcg@10": 0.4844
-    },
-    {
-      "system_key": "semantic_e5",
-      "system": "Multilingual-E5 Semantic",
-      "query_type": "phonetic_typo",
-      "num_queries": 50,
-      "precision@10": 0.196,
-      "recall@10": 0.4569,
-      "mrr@10": 0.4937,
-      "ndcg@10": 0.4061
+      "recall@10": 0.4122,
+      "mrr@10": 0.4051,
+      "ndcg@10": 0.349
     },
     {
       "system_key": "hybrid_rrf",
       "system": "Proposed Hybrid RRF",
       "query_type": "dialect_regional",
       "num_queries": 50,
-      "precision@10": 0.176,
-      "recall@10": 0.4258,
-      "mrr@10": 0.4724,
-      "ndcg@10": 0.3818
+      "precision@10": 0.136,
+      "recall@10": 0.3597,
+      "mrr@10": 0.3935,
+      "ndcg@10": 0.314
     },
     {
       "system_key": "hybrid_rrf",
       "system": "Proposed Hybrid RRF",
       "query_type": "informal_question",
       "num_queries": 50,
-      "precision@10": 0.224,
-      "recall@10": 0.5619,
-      "mrr@10": 0.6212,
-      "ndcg@10": 0.5344
+      "precision@10": 0.206,
+      "recall@10": 0.5422,
+      "mrr@10": 0.5774,
+      "ndcg@10": 0.5065
     },
     {
       "system_key": "hybrid_rrf",
       "system": "Proposed Hybrid RRF",
       "query_type": "normal_hinglish",
-      "num_queries": 50,
-      "precision@10": 0.214,
-      "recall@10": 0.5594,
-      "mrr@10": 0.5824,
-      "ndcg@10": 0.5221
-    },
-    {
-      "system_key": "hybrid_rrf",
-      "system": "Proposed Hybrid RRF",
-      "query_type": "phonetic_typo",
-      "num_queries": 50,
-      "precision@10": 0.258,
-      "recall@10": 0.5985,
-      "mrr@10": 0.6755,
-      "ndcg@10": 0.5707
-    },
-    {
-      "system_key": "hybrid_rerank",
-      "system": "Hybrid RRF + Reranker",
-      "query_type": "dialect_regional",
       "num_queries": 50,
       "precision@10": 0.202,
-      "recall@10": 0.4771,
-      "mrr@10": 0.4413,
-      "ndcg@10": 0.4077
+      "recall@10": 0.5222,
+      "mrr@10": 0.5591,
+      "ndcg@10": 0.487
+    },
+    {
+      "system_key": "hybrid_rrf",
+      "system": "Proposed Hybrid RRF",
+      "query_type": "phonetic_typo",
+      "num_queries": 50,
+      "precision@10": 0.252,
+      "recall@10": 0.5605,
+      "mrr@10": 0.6544,
+      "ndcg@10": 0.5389
+    },
+    {
+      "system_key": "hybrid_rerank",
+      "system": "Hybrid RRF + Reranker",
+      "query_type": "dialect_regional",
+      "num_queries": 50,
+      "precision@10": 0.166,
+      "recall@10": 0.3943,
+      "mrr@10": 0.4201,
+      "ndcg@10": 0.3472
     },
     {
       "system_key": "hybrid_rerank",
       "system": "Hybrid RRF + Reranker",
       "query_type": "informal_question",
       "num_queries": 50,
-      "precision@10": 0.26,
-      "recall@10": 0.6065,
-      "mrr@10": 0.5719,
-      "ndcg@10": 0.5328
+      "precision@10": 0.24,
+      "recall@10": 0.5505,
+      "mrr@10": 0.536,
+      "ndcg@10": 0.5063
     },
     {
       "system_key": "hybrid_rerank",
       "system": "Hybrid RRF + Reranker",
       "query_type": "normal_hinglish",
       "num_queries": 50,
-      "precision@10": 0.25,
-      "recall@10": 0.5818,
-      "mrr@10": 0.632,
-      "ndcg@10": 0.5552
+      "precision@10": 0.24,
+      "recall@10": 0.5416,
+      "mrr@10": 0.576,
+      "ndcg@10": 0.5093
     },
     {
       "system_key": "hybrid_rerank",
       "system": "Hybrid RRF + Reranker",
       "query_type": "phonetic_typo",
       "num_queries": 50,
-      "precision@10": 0.29,
-      "recall@10": 0.6158,
-      "mrr@10": 0.6125,
-      "ndcg@10": 0.5539
+      "precision@10": 0.274,
+      "recall@10": 0.5861,
+      "mrr@10": 0.6003,
+      "ndcg@10": 0.5354
     }
   ],
   "improvements_pct": {
     "vs_bm25_raw": {
-      "precision@10": 22.13,
-      "recall@10": 21.74,
-      "mrr@10": 40.68,
-      "ndcg@10": 28.99
+      "precision@10": 19.16,
+      "recall@10": 20.38,
+      "mrr@10": 40.49,
+      "ndcg@10": 26.64
     },
     "vs_bm25_normalized": {
-      "precision@10": 4.56,
-      "recall@10": 5.24,
-      "mrr@10": 19.74,
-      "ndcg@10": 8.46
+      "precision@10": 2.05,
+      "recall@10": 4.22,
+      "mrr@10": 16.41,
+      "ndcg@10": 6.58
     },
     "vs_semantic_e5": {
-      "precision@10": 21.79,
-      "recall@10": 19.52,
-      "mrr@10": 23.09,
-      "ndcg@10": 26.72
+      "precision@10": 22.46,
+      "recall@10": 23.38,
+      "mrr@10": 25.8,
+      "ndcg@10": 29.52
     },
     "rerank_vs_bm25_raw": {
-      "precision@10": 40.34,
-      "recall@10": 29.44,
-      "mrr@10": 35.06,
-      "ndcg@10": 31.59
+      "precision@10": 37.72,
+      "recall@10": 25.72,
+      "mrr@10": 37.15,
+      "ndcg@10": 30.21
     },
     "rerank_vs_bm25_normalized": {
-      "precision@10": 20.14,
-      "recall@10": 11.89,
-      "mrr@10": 14.95,
-      "ndcg@10": 10.65
+      "precision@10": 17.95,
+      "recall@10": 8.84,
+      "mrr@10": 13.64,
+      "ndcg@10": 9.58
     },
     "rerank_vs_semantic_e5": {
-      "precision@10": 39.94,
-      "recall@10": 27.07,
-      "mrr@10": 18.17,
-      "ndcg@10": 29.26
+      "precision@10": 41.54,
+      "recall@10": 28.85,
+      "mrr@10": 22.81,
+      "ndcg@10": 33.16
     },
     "rerank_vs_hybrid_rrf": {
-      "precision@10": 14.91,
-      "recall@10": 6.32,
-      "mrr@10": -4.0,
-      "ndcg@10": 2.01
+      "precision@10": 15.58,
+      "recall@10": 4.43,
+      "mrr@10": -2.38,
+      "ndcg@10": 2.82
     }
   },
   "significance": [
@@ -306,134 +306,134 @@
       "system_a": "hybrid_rrf",
       "system_b": "bm25_raw",
       "metric": "precision@10",
-      "mean_a": 0.218,
-      "mean_b": 0.1785,
-      "delta": 0.0395,
-      "delta_pct": 22.13,
-      "t_stat": 2.6906,
-      "t_pvalue": 0.007739,
-      "w_stat": 1879.5,
-      "w_pvalue": 0.002511,
-      "significance": "**"
-    },
-    {
-      "comparison": "Hybrid RRF vs. BM25 (Raw)",
-      "system_a": "hybrid_rrf",
-      "system_b": "bm25_raw",
-      "metric": "recall@10",
-      "mean_a": 0.5364,
-      "mean_b": 0.4406,
-      "delta": 0.0958,
-      "delta_pct": 21.75,
-      "t_stat": 3.7942,
-      "t_pvalue": 0.0001965,
-      "w_stat": 1769.0,
-      "w_pvalue": 0.0007619,
-      "significance": "***"
-    },
-    {
-      "comparison": "Hybrid RRF vs. BM25 (Raw)",
-      "system_a": "hybrid_rrf",
-      "system_b": "bm25_raw",
-      "metric": "mrr@10",
-      "mean_a": 0.5879,
-      "mean_b": 0.4179,
-      "delta": 0.17,
-      "delta_pct": 40.69,
-      "t_stat": 5.8922,
-      "t_pvalue": 1.605e-08,
-      "w_stat": 1114.5,
-      "w_pvalue": 5.383e-08,
-      "significance": "***"
-    },
-    {
-      "comparison": "Hybrid RRF vs. BM25 (Raw)",
-      "system_a": "hybrid_rrf",
-      "system_b": "bm25_raw",
-      "metric": "ndcg@10",
-      "mean_a": 0.5023,
-      "mean_b": 0.3894,
-      "delta": 0.1129,
-      "delta_pct": 29.0,
-      "t_stat": 4.6851,
-      "t_pvalue": 5.179e-06,
-      "w_stat": 3164.0,
-      "w_pvalue": 1.701e-05,
-      "significance": "***"
-    },
-    {
-      "comparison": "Hybrid RRF vs. BM25 (Normalized)",
-      "system_a": "hybrid_rrf",
-      "system_b": "bm25_normalized",
-      "metric": "precision@10",
-      "mean_a": 0.218,
-      "mean_b": 0.2085,
-      "delta": 0.0095,
-      "delta_pct": 4.56,
-      "t_stat": 0.8517,
-      "t_pvalue": 0.3954,
-      "w_stat": 2013.0,
-      "w_pvalue": 0.5062,
-      "significance": "ns"
-    },
-    {
-      "comparison": "Hybrid RRF vs. BM25 (Normalized)",
-      "system_a": "hybrid_rrf",
-      "system_b": "bm25_normalized",
-      "metric": "recall@10",
-      "mean_a": 0.5364,
-      "mean_b": 0.5097,
-      "delta": 0.0267,
-      "delta_pct": 5.25,
-      "t_stat": 1.4861,
-      "t_pvalue": 0.1388,
-      "w_stat": 1936.0,
-      "w_pvalue": 0.3382,
-      "significance": "ns"
-    },
-    {
-      "comparison": "Hybrid RRF vs. BM25 (Normalized)",
-      "system_a": "hybrid_rrf",
-      "system_b": "bm25_normalized",
-      "metric": "mrr@10",
-      "mean_a": 0.5879,
-      "mean_b": 0.491,
-      "delta": 0.0969,
-      "delta_pct": 19.74,
-      "t_stat": 4.1436,
-      "t_pvalue": 5.054e-05,
-      "w_stat": 1115.5,
-      "w_pvalue": 6.588e-05,
-      "significance": "***"
-    },
-    {
-      "comparison": "Hybrid RRF vs. BM25 (Normalized)",
-      "system_a": "hybrid_rrf",
-      "system_b": "bm25_normalized",
-      "metric": "ndcg@10",
-      "mean_a": 0.5023,
-      "mean_b": 0.4631,
-      "delta": 0.0392,
-      "delta_pct": 8.45,
-      "t_stat": 2.2836,
-      "t_pvalue": 0.02345,
-      "w_stat": 3725.5,
-      "w_pvalue": 0.04281,
+      "mean_a": 0.199,
+      "mean_b": 0.167,
+      "delta": 0.032,
+      "delta_pct": 19.16,
+      "t_stat": 2.2355,
+      "t_pvalue": 0.0265,
+      "w_stat": 1488.0,
+      "w_pvalue": 0.004766,
       "significance": "*"
     },
     {
+      "comparison": "Hybrid RRF vs. BM25 (Raw)",
+      "system_a": "hybrid_rrf",
+      "system_b": "bm25_raw",
+      "metric": "recall@10",
+      "mean_a": 0.4961,
+      "mean_b": 0.4121,
+      "delta": 0.0841,
+      "delta_pct": 20.4,
+      "t_stat": 3.4478,
+      "t_pvalue": 0.0006897,
+      "w_stat": 1393.0,
+      "w_pvalue": 0.001522,
+      "significance": "***"
+    },
+    {
+      "comparison": "Hybrid RRF vs. BM25 (Raw)",
+      "system_a": "hybrid_rrf",
+      "system_b": "bm25_raw",
+      "metric": "mrr@10",
+      "mean_a": 0.5461,
+      "mean_b": 0.3887,
+      "delta": 0.1574,
+      "delta_pct": 40.49,
+      "t_stat": 5.4914,
+      "t_pvalue": 1.208e-07,
+      "w_stat": 1241.0,
+      "w_pvalue": 4.704e-07,
+      "significance": "***"
+    },
+    {
+      "comparison": "Hybrid RRF vs. BM25 (Raw)",
+      "system_a": "hybrid_rrf",
+      "system_b": "bm25_raw",
+      "metric": "ndcg@10",
+      "mean_a": 0.4616,
+      "mean_b": 0.3645,
+      "delta": 0.0971,
+      "delta_pct": 26.65,
+      "t_stat": 4.1805,
+      "t_pvalue": 4.355e-05,
+      "w_stat": 2836.5,
+      "w_pvalue": 4.892e-05,
+      "significance": "***"
+    },
+    {
+      "comparison": "Hybrid RRF vs. BM25 (Normalized)",
+      "system_a": "hybrid_rrf",
+      "system_b": "bm25_normalized",
+      "metric": "precision@10",
+      "mean_a": 0.199,
+      "mean_b": 0.195,
+      "delta": 0.004,
+      "delta_pct": 2.05,
+      "t_stat": 0.4053,
+      "t_pvalue": 0.6857,
+      "w_stat": 1754.0,
+      "w_pvalue": 0.6143,
+      "significance": "ns"
+    },
+    {
+      "comparison": "Hybrid RRF vs. BM25 (Normalized)",
+      "system_a": "hybrid_rrf",
+      "system_b": "bm25_normalized",
+      "metric": "recall@10",
+      "mean_a": 0.4961,
+      "mean_b": 0.476,
+      "delta": 0.0201,
+      "delta_pct": 4.22,
+      "t_stat": 1.1725,
+      "t_pvalue": 0.2424,
+      "w_stat": 1694.5,
+      "w_pvalue": 0.4477,
+      "significance": "ns"
+    },
+    {
+      "comparison": "Hybrid RRF vs. BM25 (Normalized)",
+      "system_a": "hybrid_rrf",
+      "system_b": "bm25_normalized",
+      "metric": "mrr@10",
+      "mean_a": 0.5461,
+      "mean_b": 0.4691,
+      "delta": 0.0771,
+      "delta_pct": 16.43,
+      "t_stat": 3.4799,
+      "t_pvalue": 0.0006163,
+      "w_stat": 1286.5,
+      "w_pvalue": 0.001382,
+      "significance": "***"
+    },
+    {
+      "comparison": "Hybrid RRF vs. BM25 (Normalized)",
+      "system_a": "hybrid_rrf",
+      "system_b": "bm25_normalized",
+      "metric": "ndcg@10",
+      "mean_a": 0.4616,
+      "mean_b": 0.4331,
+      "delta": 0.0285,
+      "delta_pct": 6.58,
+      "t_stat": 1.8493,
+      "t_pvalue": 0.0659,
+      "w_stat": 3723.5,
+      "w_pvalue": 0.1306,
+      "significance": "ns"
+    },
+    {
       "comparison": "Hybrid RRF vs. Multilingual-E5",
       "system_a": "hybrid_rrf",
       "system_b": "semantic_e5",
       "metric": "precision@10",
-      "mean_a": 0.218,
-      "mean_b": 0.179,
-      "delta": 0.039,
-      "delta_pct": 21.79,
-      "t_stat": 4.2728,
-      "t_pvalue": 2.991e-05,
-      "w_stat": 1021.5,
-      "w_pvalue": 2.684e-06,
+      "mean_a": 0.199,
+      "mean_b": 0.1625,
+      "delta": 0.0365,
+      "delta_pct": 22.46,
+      "t_stat": 4.1334,
+      "t_pvalue": 5.266e-05,
+      "w_stat": 819.0,
+      "w_pvalue": 3.091e-06,
       "significance": "***"
     },
     {
@@ -441,14 +441,14 @@
       "system_a": "hybrid_rrf",
       "system_b": "semantic_e5",
       "metric": "recall@10",
-      "mean_a": 0.5364,
-      "mean_b": 0.4488,
-      "delta": 0.0876,
-      "delta_pct": 19.51,
-      "t_stat": 4.9866,
-      "t_pvalue": 1.335e-06,
-      "w_stat": 843.0,
-      "w_pvalue": 8.924e-08,
+      "mean_a": 0.4961,
+      "mean_b": 0.4021,
+      "delta": 0.094,
+      "delta_pct": 23.38,
+      "t_stat": 5.3741,
+      "t_pvalue": 2.141e-07,
+      "w_stat": 688.5,
+      "w_pvalue": 2.058e-07,
       "significance": "***"
     },
     {
@@ -456,14 +456,14 @@
       "system_a": "hybrid_rrf",
       "system_b": "semantic_e5",
       "metric": "mrr@10",
-      "mean_a": 0.5879,
-      "mean_b": 0.4776,
-      "delta": 0.1103,
-      "delta_pct": 23.1,
-      "t_stat": 4.4108,
-      "t_pvalue": 1.685e-05,
-      "w_stat": 1387.0,
-      "w_pvalue": 1.302e-05,
+      "mean_a": 0.5461,
+      "mean_b": 0.4341,
+      "delta": 0.112,
+      "delta_pct": 25.8,
+      "t_stat": 4.4521,
+      "t_pvalue": 1.415e-05,
+      "w_stat": 1313.5,
+      "w_pvalue": 1.862e-05,
       "significance": "***"
     },
     {
@@ -471,14 +471,14 @@
       "system_a": "hybrid_rrf",
       "system_b": "semantic_e5",
       "metric": "ndcg@10",
-      "mean_a": 0.5023,
-      "mean_b": 0.3964,
-      "delta": 0.1058,
-      "delta_pct": 26.69,
-      "t_stat": 6.2421,
-      "t_pvalue": 2.556e-09,
-      "w_stat": 2176.0,
-      "w_pvalue": 7.683e-10,
+      "mean_a": 0.4616,
+      "mean_b": 0.3564,
+      "delta": 0.1052,
+      "delta_pct": 29.51,
+      "t_stat": 6.0983,
+      "t_pvalue": 5.481e-09,
+      "w_stat": 2071.5,
+      "w_pvalue": 7.066e-09,
       "significance": "***"
     },
     {
@@ -486,14 +486,14 @@
       "system_a": "hybrid_rerank",
       "system_b": "bm25_raw",
       "metric": "precision@10",
-      "mean_a": 0.2505,
-      "mean_b": 0.1785,
-      "delta": 0.072,
-      "delta_pct": 40.34,
-      "t_stat": 5.009,
-      "t_pvalue": 1.204e-06,
-      "w_stat": 1159.0,
-      "w_pvalue": 3.144e-07,
+      "mean_a": 0.23,
+      "mean_b": 0.167,
+      "delta": 0.063,
+      "delta_pct": 37.72,
+      "t_stat": 4.3928,
+      "t_pvalue": 1.817e-05,
+      "w_stat": 1268.0,
+      "w_pvalue": 6.634e-07,
       "significance": "***"
     },
     {
@@ -501,14 +501,14 @@
       "system_a": "hybrid_rerank",
       "system_b": "bm25_raw",
       "metric": "recall@10",
-      "mean_a": 0.5703,
-      "mean_b": 0.4406,
-      "delta": 0.1297,
-      "delta_pct": 29.44,
-      "t_stat": 5.1456,
-      "t_pvalue": 6.373e-07,
-      "w_stat": 1223.0,
-      "w_pvalue": 9.75e-07,
+      "mean_a": 0.5181,
+      "mean_b": 0.4121,
+      "delta": 0.1061,
+      "delta_pct": 25.74,
+      "t_stat": 4.4156,
+      "t_pvalue": 1.651e-05,
+      "w_stat": 1429.0,
+      "w_pvalue": 9.023e-06,
       "significance": "***"
     },
     {
@@ -516,14 +516,14 @@
       "system_a": "hybrid_rerank",
       "system_b": "bm25_raw",
       "metric": "mrr@10",
-      "mean_a": 0.5644,
-      "mean_b": 0.4179,
-      "delta": 0.1466,
-      "delta_pct": 35.08,
-      "t_stat": 4.4734,
-      "t_pvalue": 1.293e-05,
-      "w_stat": 2230.5,
-      "w_pvalue": 3.922e-05,
+      "mean_a": 0.5331,
+      "mean_b": 0.3887,
+      "delta": 0.1444,
+      "delta_pct": 37.14,
+      "t_stat": 4.6691,
+      "t_pvalue": 5.555e-06,
+      "w_stat": 2045.0,
+      "w_pvalue": 1.985e-05,
       "significance": "***"
     },
     {
@@ -531,14 +531,14 @@
       "system_a": "hybrid_rerank",
       "system_b": "bm25_raw",
       "metric": "ndcg@10",
-      "mean_a": 0.5124,
-      "mean_b": 0.3894,
-      "delta": 0.123,
-      "delta_pct": 31.6,
-      "t_stat": 4.945,
-      "t_pvalue": 1.615e-06,
-      "w_stat": 3498.5,
-      "w_pvalue": 8.437e-06,
+      "mean_a": 0.4746,
+      "mean_b": 0.3645,
+      "delta": 0.1101,
+      "delta_pct": 30.21,
+      "t_stat": 4.6489,
+      "t_pvalue": 6.069e-06,
+      "w_stat": 3303.0,
+      "w_pvalue": 2.331e-05,
       "significance": "***"
     },
     {
@@ -546,14 +546,14 @@
       "system_a": "hybrid_rerank",
       "system_b": "semantic_e5",
       "metric": "precision@10",
-      "mean_a": 0.2505,
-      "mean_b": 0.179,
-      "delta": 0.0715,
-      "delta_pct": 39.94,
-      "t_stat": 7.216,
-      "t_pvalue": 1.101e-11,
-      "w_stat": 725.5,
-      "w_pvalue": 2.319e-11,
+      "mean_a": 0.23,
+      "mean_b": 0.1625,
+      "delta": 0.0675,
+      "delta_pct": 41.54,
+      "t_stat": 6.891,
+      "t_pvalue": 7.136e-11,
+      "w_stat": 553.0,
+      "w_pvalue": 7.351e-11,
       "significance": "***"
     },
     {
@@ -561,44 +561,44 @@
       "system_a": "hybrid_rerank",
       "system_b": "semantic_e5",
       "metric": "recall@10",
-      "mean_a": 0.5703,
-      "mean_b": 0.4488,
-      "delta": 0.1215,
-      "delta_pct": 27.06,
-      "t_stat": 6.1168,
-      "t_pvalue": 4.974e-09,
-      "w_stat": 848.0,
-      "w_pvalue": 3.435e-10,
-      "significance": "***"
-    },
-    {
-      "comparison": "Hybrid+Rerank vs. Multilingual-E5",
-      "system_a": "hybrid_rerank",
-      "system_b": "semantic_e5",
-      "metric": "mrr@10",
-      "mean_a": 0.5644,
-      "mean_b": 0.4776,
-      "delta": 0.0869,
-      "delta_pct": 18.19,
-      "t_stat": 3.2539,
-      "t_pvalue": 0.001337,
-      "w_stat": 1997.0,
-      "w_pvalue": 0.001606,
-      "significance": "**"
-    },
-    {
-      "comparison": "Hybrid+Rerank vs. Multilingual-E5",
-      "system_a": "hybrid_rerank",
-      "system_b": "semantic_e5",
-      "metric": "ndcg@10",
-      "mean_a": 0.5124,
-      "mean_b": 0.3964,
+      "mean_a": 0.5181,
+      "mean_b": 0.4021,
       "delta": 0.116,
-      "delta_pct": 29.25,
-      "t_stat": 6.2281,
-      "t_pvalue": 2.754e-09,
-      "w_stat": 2565.0,
-      "w_pvalue": 1.016e-08,
+      "delta_pct": 28.85,
+      "t_stat": 5.5092,
+      "t_pvalue": 1.106e-07,
+      "w_stat": 773.0,
+      "w_pvalue": 1.244e-08,
+      "significance": "***"
+    },
+    {
+      "comparison": "Hybrid+Rerank vs. Multilingual-E5",
+      "system_a": "hybrid_rerank",
+      "system_b": "semantic_e5",
+      "metric": "mrr@10",
+      "mean_a": 0.5331,
+      "mean_b": 0.4341,
+      "delta": 0.099,
+      "delta_pct": 22.81,
+      "t_stat": 3.7159,
+      "t_pvalue": 0.0002631,
+      "w_stat": 1499.5,
+      "w_pvalue": 0.0002615,
+      "significance": "***"
+    },
+    {
+      "comparison": "Hybrid+Rerank vs. Multilingual-E5",
+      "system_a": "hybrid_rerank",
+      "system_b": "semantic_e5",
+      "metric": "ndcg@10",
+      "mean_a": 0.4746,
+      "mean_b": 0.3564,
+      "delta": 0.1182,
+      "delta_pct": 33.15,
+      "t_stat": 6.0957,
+      "t_pvalue": 5.557e-09,
+      "w_stat": 2274.0,
+      "w_pvalue": 6.969e-09,
       "significance": "***"
     },
     {
@@ -606,14 +606,14 @@
       "system_a": "hybrid_rerank",
       "system_b": "hybrid_rrf",
       "metric": "precision@10",
-      "mean_a": 0.2505,
-      "mean_b": 0.218,
-      "delta": 0.0325,
-      "delta_pct": 14.91,
-      "t_stat": 5.0342,
-      "t_pvalue": 1.071e-06,
-      "w_stat": 538.5,
-      "w_pvalue": 4.181e-06,
+      "mean_a": 0.23,
+      "mean_b": 0.199,
+      "delta": 0.031,
+      "delta_pct": 15.58,
+      "t_stat": 5.2123,
+      "t_pvalue": 4.65e-07,
+      "w_stat": 393.0,
+      "w_pvalue": 2.649e-06,
       "significance": "***"
     },
     {
@@ -621,29 +621,29 @@
       "system_a": "hybrid_rerank",
       "system_b": "hybrid_rrf",
       "metric": "recall@10",
-      "mean_a": 0.5703,
-      "mean_b": 0.5364,
-      "delta": 0.0339,
-      "delta_pct": 6.32,
-      "t_stat": 2.3278,
-      "t_pvalue": 0.02093,
-      "w_stat": 701.0,
-      "w_pvalue": 0.0002138,
-      "significance": "*"
+      "mean_a": 0.5181,
+      "mean_b": 0.4961,
+      "delta": 0.022,
+      "delta_pct": 4.43,
+      "t_stat": 1.526,
+      "t_pvalue": 0.1286,
+      "w_stat": 604.0,
+      "w_pvalue": 0.0008212,
+      "significance": "ns"
     },
     {
       "comparison": "Hybrid+Rerank vs. Hybrid RRF",
       "system_a": "hybrid_rerank",
       "system_b": "hybrid_rrf",
       "metric": "mrr@10",
-      "mean_a": 0.5644,
-      "mean_b": 0.5879,
-      "delta": -0.0234,
-      "delta_pct": -3.99,
-      "t_stat": -1.0841,
-      "t_pvalue": 0.2796,
-      "w_stat": 1760.0,
-      "w_pvalue": 0.4093,
+      "mean_a": 0.5331,
+      "mean_b": 0.5461,
+      "delta": -0.013,
+      "delta_pct": -2.38,
+      "t_stat": -0.6035,
+      "t_pvalue": 0.5469,
+      "w_stat": 1902.0,
+      "w_pvalue": 0.6802,
       "significance": "ns"
     },
     {
@@ -651,14 +651,14 @@
       "system_a": "hybrid_rerank",
       "system_b": "hybrid_rrf",
       "metric": "ndcg@10",
-      "mean_a": 0.5124,
-      "mean_b": 0.5023,
-      "delta": 0.0101,
-      "delta_pct": 2.02,
-      "t_stat": 0.7147,
-      "t_pvalue": 0.4756,
-      "w_stat": 3931.0,
-      "w_pvalue": 0.04956,
+      "mean_a": 0.4746,
+      "mean_b": 0.4616,
+      "delta": 0.013,
+      "delta_pct": 2.81,
+      "t_stat": 0.9501,
+      "t_pvalue": 0.3432,
+      "w_stat": 3762.0,
+      "w_pvalue": 0.02039,
       "significance": "ns"
     }
   ],
@@ -666,180 +666,180 @@
     "bm25_raw": {
       "label": "BM25 (Raw Baseline)",
       "overall": {
-        "precision@10": 0.1785,
-        "recall@10": 0.4406,
-        "mrr@10": 0.4179,
-        "ndcg@10": 0.3894
+        "precision@10": 0.167,
+        "recall@10": 0.4121,
+        "mrr@10": 0.3887,
+        "ndcg@10": 0.3645
       },
-      "avg_latency_ms": 11.36,
+      "avg_latency_ms": 48.62,
       "by_query_type": {
         "dialect_regional": {
-          "precision@10": 0.134,
-          "recall@10": 0.3514,
-          "mrr@10": 0.2833,
-          "ndcg@10": 0.2836
+          "precision@10": 0.126,
+          "recall@10": 0.3115,
+          "mrr@10": 0.2464,
+          "ndcg@10": 0.2521
         },
         "informal_question": {
-          "precision@10": 0.166,
-          "recall@10": 0.4287,
-          "mrr@10": 0.4012,
-          "ndcg@10": 0.3827
+          "precision@10": 0.156,
+          "recall@10": 0.4115,
+          "mrr@10": 0.3498,
+          "ndcg@10": 0.3517
         },
         "normal_hinglish": {
-          "precision@10": 0.114,
-          "recall@10": 0.362,
-          "mrr@10": 0.3005,
-          "ndcg@10": 0.2906
+          "precision@10": 0.106,
+          "recall@10": 0.3304,
+          "mrr@10": 0.3052,
+          "ndcg@10": 0.2822
         },
         "phonetic_typo": {
-          "precision@10": 0.3,
-          "recall@10": 0.6202,
-          "mrr@10": 0.6864,
-          "ndcg@10": 0.6006
+          "precision@10": 0.28,
+          "recall@10": 0.5949,
+          "mrr@10": 0.6534,
+          "ndcg@10": 0.5719
         }
       }
     },
     "bm25_normalized": {
       "label": "BM25 + Phonetic/Dialect",
       "overall": {
-        "precision@10": 0.2085,
-        "recall@10": 0.5097,
-        "mrr@10": 0.491,
-        "ndcg@10": 0.4631
+        "precision@10": 0.195,
+        "recall@10": 0.476,
+        "mrr@10": 0.4691,
+        "ndcg@10": 0.4331
       },
-      "avg_latency_ms": 23.41,
+      "avg_latency_ms": 96.89,
       "by_query_type": {
         "dialect_regional": {
-          "precision@10": 0.148,
-          "recall@10": 0.3877,
-          "mrr@10": 0.3419,
-          "ndcg@10": 0.334
+          "precision@10": 0.122,
+          "recall@10": 0.335,
+          "mrr@10": 0.3044,
+          "ndcg@10": 0.28
         },
         "informal_question": {
-          "precision@10": 0.218,
-          "recall@10": 0.5458,
-          "mrr@10": 0.5393,
-          "ndcg@10": 0.5017
+          "precision@10": 0.204,
+          "recall@10": 0.5077,
+          "mrr@10": 0.5339,
+          "ndcg@10": 0.4797
         },
         "normal_hinglish": {
-          "precision@10": 0.178,
-          "recall@10": 0.4716,
-          "mrr@10": 0.4405,
-          "ndcg@10": 0.4244
+          "precision@10": 0.172,
+          "recall@10": 0.4369,
+          "mrr@10": 0.4207,
+          "ndcg@10": 0.3997
         },
         "phonetic_typo": {
-          "precision@10": 0.29,
-          "recall@10": 0.6335,
-          "mrr@10": 0.6422,
-          "ndcg@10": 0.5923
+          "precision@10": 0.282,
+          "recall@10": 0.6245,
+          "mrr@10": 0.6173,
+          "ndcg@10": 0.5729
         }
       }
     },
     "semantic_e5": {
       "label": "Multilingual-E5 Semantic",
       "overall": {
-        "precision@10": 0.179,
-        "recall@10": 0.4488,
-        "mrr@10": 0.4776,
-        "ndcg@10": 0.3964
+        "precision@10": 0.1625,
+        "recall@10": 0.4021,
+        "mrr@10": 0.4341,
+        "ndcg@10": 0.3564
       },
-      "avg_latency_ms": 23.56,
+      "avg_latency_ms": 54.97,
       "by_query_type": {
         "dialect_regional": {
-          "precision@10": 0.134,
-          "recall@10": 0.3508,
-          "mrr@10": 0.364,
-          "ndcg@10": 0.2834
+          "precision@10": 0.114,
+          "recall@10": 0.2718,
+          "mrr@10": 0.3211,
+          "ndcg@10": 0.2336
         },
         "informal_question": {
-          "precision@10": 0.166,
-          "recall@10": 0.4593,
-          "mrr@10": 0.5014,
-          "ndcg@10": 0.4119
+          "precision@10": 0.15,
+          "recall@10": 0.4305,
+          "mrr@10": 0.4699,
+          "ndcg@10": 0.3815
         },
         "normal_hinglish": {
-          "precision@10": 0.22,
-          "recall@10": 0.5282,
-          "mrr@10": 0.5511,
-          "ndcg@10": 0.4844
+          "precision@10": 0.208,
+          "recall@10": 0.494,
+          "mrr@10": 0.5404,
+          "ndcg@10": 0.4616
         },
         "phonetic_typo": {
-          "precision@10": 0.196,
-          "recall@10": 0.4569,
-          "mrr@10": 0.4937,
-          "ndcg@10": 0.4061
+          "precision@10": 0.178,
+          "recall@10": 0.4122,
+          "mrr@10": 0.4051,
+          "ndcg@10": 0.349
         }
       }
     },
     "hybrid_rrf": {
       "label": "Proposed Hybrid RRF",
       "overall": {
-        "precision@10": 0.218,
-        "recall@10": 0.5364,
-        "mrr@10": 0.5879,
-        "ndcg@10": 0.5023
+        "precision@10": 0.199,
+        "recall@10": 0.4961,
+        "mrr@10": 0.5461,
+        "ndcg@10": 0.4616
       },
-      "avg_latency_ms": 46.26,
+      "avg_latency_ms": 144.22,
       "by_query_type": {
         "dialect_regional": {
-          "precision@10": 0.176,
-          "recall@10": 0.4258,
-          "mrr@10": 0.4724,
-          "ndcg@10": 0.3818
+          "precision@10": 0.136,
+          "recall@10": 0.3597,
+          "mrr@10": 0.3935,
+          "ndcg@10": 0.314
         },
         "informal_question": {
-          "precision@10": 0.224,
-          "recall@10": 0.5619,
-          "mrr@10": 0.6212,
-          "ndcg@10": 0.5344
+          "precision@10": 0.206,
+          "recall@10": 0.5422,
+          "mrr@10": 0.5774,
+          "ndcg@10": 0.5065
         },
         "normal_hinglish": {
-          "precision@10": 0.214,
-          "recall@10": 0.5594,
-          "mrr@10": 0.5824,
-          "ndcg@10": 0.5221
+          "precision@10": 0.202,
+          "recall@10": 0.5222,
+          "mrr@10": 0.5591,
+          "ndcg@10": 0.487
         },
         "phonetic_typo": {
-          "precision@10": 0.258,
-          "recall@10": 0.5985,
-          "mrr@10": 0.6755,
-          "ndcg@10": 0.5707
+          "precision@10": 0.252,
+          "recall@10": 0.5605,
+          "mrr@10": 0.6544,
+          "ndcg@10": 0.5389
         }
       }
     },
     "hybrid_rerank": {
       "label": "Hybrid RRF + Reranker",
       "overall": {
-        "precision@10": 0.2505,
-        "recall@10": 0.5703,
-        "mrr@10": 0.5644,
-        "ndcg@10": 0.5124
+        "precision@10": 0.23,
+        "recall@10": 0.5181,
+        "mrr@10": 0.5331,
+        "ndcg@10": 0.4746
       },
-      "avg_latency_ms": 1272.34,
+      "avg_latency_ms": 1697.77,
       "by_query_type": {
         "dialect_regional": {
-          "precision@10": 0.202,
-          "recall@10": 0.4771,
-          "mrr@10": 0.4413,
-          "ndcg@10": 0.4077
+          "precision@10": 0.166,
+          "recall@10": 0.3943,
+          "mrr@10": 0.4201,
+          "ndcg@10": 0.3472
         },
         "informal_question": {
-          "precision@10": 0.26,
-          "recall@10": 0.6065,
-          "mrr@10": 0.5719,
-          "ndcg@10": 0.5328
+          "precision@10": 0.24,
+          "recall@10": 0.5505,
+          "mrr@10": 0.536,
+          "ndcg@10": 0.5063
         },
         "normal_hinglish": {
-          "precision@10": 0.25,
-          "recall@10": 0.5818,
-          "mrr@10": 0.632,
-          "ndcg@10": 0.5552
+          "precision@10": 0.24,
+          "recall@10": 0.5416,
+          "mrr@10": 0.576,
+          "ndcg@10": 0.5093
         },
         "phonetic_typo": {
-          "precision@10": 0.29,
-          "recall@10": 0.6158,
-          "mrr@10": 0.6125,
-          "ndcg@10": 0.5539
+          "precision@10": 0.274,
+          "recall@10": 0.5861,
+          "mrr@10": 0.6003,
+          "ndcg@10": 0.5354
         }
       }
     }

@@ -1,21 +1,21 @@
 system_key,system,query_type,num_queries,precision@10,recall@10,mrr@10,ndcg@10
-bm25_raw,BM25 (Raw Baseline),dialect_regional,50,0.134,0.3514,0.2833,0.2836
-bm25_raw,BM25 (Raw Baseline),informal_question,50,0.166,0.4287,0.4012,0.3827
-bm25_raw,BM25 (Raw Baseline),normal_hinglish,50,0.114,0.362,0.3005,0.2906
-bm25_raw,BM25 (Raw Baseline),phonetic_typo,50,0.3,0.6202,0.6864,0.6006
-bm25_normalized,BM25 + Phonetic/Dialect,dialect_regional,50,0.148,0.3877,0.3419,0.334
-bm25_normalized,BM25 + Phonetic/Dialect,informal_question,50,0.218,0.5458,0.5393,0.5017
-bm25_normalized,BM25 + Phonetic/Dialect,normal_hinglish,50,0.178,0.4716,0.4405,0.4244
-bm25_normalized,BM25 + Phonetic/Dialect,phonetic_typo,50,0.29,0.6335,0.6422,0.5923
-semantic_e5,Multilingual-E5 Semantic,dialect_regional,50,0.134,0.3508,0.364,0.2834
-semantic_e5,Multilingual-E5 Semantic,informal_question,50,0.166,0.4593,0.5014,0.4119
-semantic_e5,Multilingual-E5 Semantic,normal_hinglish,50,0.22,0.5282,0.5511,0.4844
-semantic_e5,Multilingual-E5 Semantic,phonetic_typo,50,0.196,0.4569,0.4937,0.4061
-hybrid_rrf,Proposed Hybrid RRF,dialect_regional,50,0.176,0.4258,0.4724,0.3818
-hybrid_rrf,Proposed Hybrid RRF,informal_question,50,0.224,0.5619,0.6212,0.5344
-hybrid_rrf,Proposed Hybrid RRF,normal_hinglish,50,0.214,0.5594,0.5824,0.5221
-hybrid_rrf,Proposed Hybrid RRF,phonetic_typo,50,0.258,0.5985,0.6755,0.5707
-hybrid_rerank,Hybrid RRF + Reranker,dialect_regional,50,0.202,0.4771,0.4413,0.4077
-hybrid_rerank,Hybrid RRF + Reranker,informal_question,50,0.26,0.6065,0.5719,0.5328
-hybrid_rerank,Hybrid RRF + Reranker,normal_hinglish,50,0.25,0.5818,0.632,0.5552
-hybrid_rerank,Hybrid RRF + Reranker,phonetic_typo,50,0.29,0.6158,0.6125,0.5539
+bm25_raw,BM25 (Raw Baseline),dialect_regional,50,0.126,0.3115,0.2464,0.2521
+bm25_raw,BM25 (Raw Baseline),informal_question,50,0.156,0.4115,0.3498,0.3517
+bm25_raw,BM25 (Raw Baseline),normal_hinglish,50,0.106,0.3304,0.3052,0.2822
+bm25_raw,BM25 (Raw Baseline),phonetic_typo,50,0.28,0.5949,0.6534,0.5719
+bm25_normalized,BM25 + Phonetic/Dialect,dialect_regional,50,0.122,0.335,0.3044,0.28
+bm25_normalized,BM25 + Phonetic/Dialect,informal_question,50,0.204,0.5077,0.5339,0.4797
+bm25_normalized,BM25 + Phonetic/Dialect,normal_hinglish,50,0.172,0.4369,0.4207,0.3997
+bm25_normalized,BM25 + Phonetic/Dialect,phonetic_typo,50,0.282,0.6245,0.6173,0.5729
+semantic_e5,Multilingual-E5 Semantic,dialect_regional,50,0.114,0.2718,0.3211,0.2336
+semantic_e5,Multilingual-E5 Semantic,informal_question,50,0.15,0.4305,0.4699,0.3815
+semantic_e5,Multilingual-E5 Semantic,normal_hinglish,50,0.208,0.494,0.5404,0.4616
+semantic_e5,Multilingual-E5 Semantic,phonetic_typo,50,0.178,0.4122,0.4051,0.349
+hybrid_rrf,Proposed Hybrid RRF,dialect_regional,50,0.136,0.3597,0.3935,0.314
+hybrid_rrf,Proposed Hybrid RRF,informal_question,50,0.206,0.5422,0.5774,0.5065
+hybrid_rrf,Proposed Hybrid RRF,normal_hinglish,50,0.202,0.5222,0.5591,0.487
+hybrid_rrf,Proposed Hybrid RRF,phonetic_typo,50,0.252,0.5605,0.6544,0.5389
+hybrid_rerank,Hybrid RRF + Reranker,dialect_regional,50,0.166,0.3943,0.4201,0.3472
+hybrid_rerank,Hybrid RRF + Reranker,informal_question,50,0.24,0.5505,0.536,0.5063
+hybrid_rerank,Hybrid RRF + Reranker,normal_hinglish,50,0.24,0.5416,0.576,0.5093
+hybrid_rerank,Hybrid RRF + Reranker,phonetic_typo,50,0.274,0.5861,0.6003,0.5354
