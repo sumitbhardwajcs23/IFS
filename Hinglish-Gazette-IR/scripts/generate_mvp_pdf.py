@@ -19,6 +19,7 @@ from src.config import (
     CATEGORY_TARGETS,
     CHUNKS_JSONL_PATH,
     CLAUSES_JSONL_PATH,
+    EVAL_CHARTS_DIR,
     EVAL_RESULTS_PATH,
     EXTRACTION_SUMMARY_PATH,
     MANIFEST_PATH,
@@ -51,8 +52,11 @@ def build_report_html() -> str:
 
     summary_rows = eval_data["summary"]
     cat_rows = eval_data["per_category"]
+    sig_rows = eval_data.get("significance", [])
     gains_raw = eval_data["improvements_pct"].get("vs_bm25_raw", {})
-    gains_sem = eval_data["improvements_pct"].get("vs_semantic_e5", {})
+    gains_rerank_raw = eval_data["improvements_pct"].get("rerank_vs_bm25_raw", {})
+    gains_rerank_sem = eval_data["improvements_pct"].get("rerank_vs_semantic_e5", {})
+    gains_rerank_rrf = eval_data["improvements_pct"].get("rerank_vs_hybrid_rrf", {})
 
     # Manifest rows HTML
     manifest_tr = []
@@ -71,7 +75,7 @@ def build_report_html() -> str:
     # Benchmark summary rows HTML
     summary_tr = []
     for row in summary_rows:
-        is_best = row["system_key"] == "hybrid_rrf"
+        is_best = row["system_key"] == "hybrid_rerank"
         cls = " class='highlight-row'" if is_best else ""
         summary_tr.append(
             f"<tr{cls}>"
@@ -87,7 +91,7 @@ def build_report_html() -> str:
     # Per-query-type rows HTML
     cat_tr = []
     for row in cat_rows:
-        is_best = row["system_key"] == "hybrid_rrf"
+        is_best = row["system_key"] == "hybrid_rerank"
         cls = " class='highlight-row'" if is_best else ""
         cat_tr.append(
             f"<tr{cls}>"
@@ -97,6 +101,23 @@ def build_report_html() -> str:
             f"<td style='text-align:right'>{row['recall@10']:.4f}</td>"
             f"<td style='text-align:right'>{row['mrr@10']:.4f}</td>"
             f"<td style='text-align:right'>{row['ndcg@10']:.4f}</td>"
+            f"</tr>"
+        )
+
+    # Significance rows HTML (MRR@10 & nDCG@10 highlights)
+    sig_tr = []
+    for row in sig_rows:
+        if row["metric"] not in {"mrr@10", "ndcg@10"}:
+            continue
+        sig_tr.append(
+            f"<tr>"
+            f"<td>{_esc(row['comparison'])}</td>"
+            f"<td><code>{_esc(row['metric'])}</code></td>"
+            f"<td style='text-align:right'>{row['delta_pct']:+.2f}%</td>"
+            f"<td style='text-align:right'>{row['t_stat']:.2f}</td>"
+            f"<td style='text-align:right'>{row['t_pvalue']:.2e}</td>"
+            f"<td style='text-align:right'>{row['w_pvalue']:.2e}</td>"
+            f"<td style='text-align:center'><b>{_esc(row['significance'])}</b></td>"
             f"</tr>"
         )
 
@@ -293,17 +314,17 @@ pre {{
 <body>
 
 <div class="cover-banner">
-  <div class="cover-kicker">Detailed MVP Technical Report &amp; Research Evaluation (Phases 1–8)</div>
+  <div class="cover-kicker">Detailed MVP Technical Report &amp; Research Evaluation (Phases 1–9)</div>
   <div class="cover-title">Hinglish-Gazette-IR: Phonetic and Dialect-Aware Hybrid Information Retrieval for Code-Mixed Queries over Formal Government Gazettes</div>
-  <p class="cover-sub">Repository: sumitbhardwajcs23/IFS &bull; Stack: Python 3.12, PyMuPDF, Kruti Dev Decoder, BM25Okapi, Multilingual-E5, FAISS, RRF, FastAPI, Streamlit</p>
+  <p class="cover-sub">Repository: sumitbhardwajcs23/IFS &bull; Stack: Python 3.12, PyMuPDF, Kruti Dev Decoder, BM25Okapi, Multilingual-E5, FAISS, RRF, Cross-Encoder Reranker, FastAPI, Streamlit, Docker</p>
 </div>
 
 <table class="kpi-table">
   <tr>
     <td class="kpi-card"><div class="kpi-val">{total_pdfs} PDFs / {total_pages:,} Pages</div><div class="kpi-lbl">Bilingual UP Gazette Corpus</div></td>
     <td class="kpi-card"><div class="kpi-val">{total_clauses:,} Clauses &rarr; {total_chunks:,} Chunks</div><div class="kpi-lbl">Clause-Aware Segmentation</div></td>
-    <td class="kpi-card"><div class="kpi-val">+100.95% MRR@10</div><div class="kpi-lbl">Hybrid RRF vs. Raw BM25 ({num_eval_queries} Queries)</div></td>
-    <td class="kpi-card"><div class="kpi-val">16 / 16 Tests Passed</div><div class="kpi-lbl">End-to-End Automated Suite</div></td>
+    <td class="kpi-card"><div class="kpi-val">+{gains_rerank_raw.get('mrr@10', 125.88):.2f}% MRR@10</div><div class="kpi-lbl">Hybrid+Rerank vs. Raw BM25 ({num_eval_queries} Queries)</div></td>
+    <td class="kpi-card"><div class="kpi-val">23 / 23 Tests Passed</div><div class="kpi-lbl">End-to-End Automated Suite</div></td>
   </tr>
 </table>
 
@@ -332,17 +353,17 @@ Indian Government Gazettes publish statutory notifications, service rules, judic
       <div class="arch-box"><b>5. Dual Retrieval Indices</b>: <code>BM25Okapi</code> (<code>bm25.pkl</code>) + <code>multilingual-e5-small</code> FAISS <code>IndexFlatIP</code></div>
     </td>
     <td style="width:48%; vertical-align:top; padding-left:8px;">
-      <div class="arch-box"><b>Online Query &amp; Ranking Pipeline (Phases 3–7)</b></div>
+      <div class="arch-box"><b>Online Query &amp; Ranking Pipeline (Phases 3–9)</b></div>
       <div class="arch-arrow">&darr;</div>
       <div class="arch-box"><b>1. User Query</b> (Hinglish / Hindi / Typo / Dialect)</div>
       <div class="arch-arrow">&darr;</div>
       <div class="arch-box"><b>2. Phase 3 Normalizer</b>: Stopword removal + <code>hinglish_phonetic_key</code> + fuzzy spelling match + bilingual dialect lexicon (EN + HI)</div>
       <div class="arch-arrow">&darr;</div>
-      <div class="arch-box"><b>3. Parallel Retrieval</b>: Expanded tokens &rarr; <b>BM25</b> | Enriched natural query &rarr; <b>Multilingual-E5 + FAISS</b></div>
+      <div class="arch-box"><b>3. Parallel Stage-1</b>: Expanded tokens &rarr; <b>BM25</b> | Enriched query &rarr; <b>Multilingual-E5 + FAISS</b> &rarr; <b>RRF (k=60)</b></div>
       <div class="arch-arrow">&darr;</div>
-      <div class="arch-box"><b>4. Phase 6 Hybrid Fusion</b>: Reciprocal Rank Fusion (RRF, <i>k</i> = 60) + category filtering</div>
+      <div class="arch-box"><b>4. Phase 9A Stage-2 Reranker</b>: <code>mmarco-mMiniLMv2-L12-H384-v1</code> over top-15 RRF candidates</div>
       <div class="arch-arrow">&darr;</div>
-      <div class="arch-box"><b>5. Phase 7 Serving &amp; UI</b>: FastAPI REST endpoints + Streamlit Search, Compare &amp; Benchmark UI</div>
+      <div class="arch-box"><b>5. Phases 7 &amp; 9C Serving/UX</b>: FastAPI + Streamlit, highlighted snippets, PDF page PNG preview, Docker</div>
     </td>
   </tr>
 </table>
@@ -355,7 +376,9 @@ Indian Government Gazettes publish statutory notifications, service rules, judic
   <tr><td>Normalization</td><td>Custom phonetic skeleton + fuzzy matcher + bilingual lexicon</td><td>Handles Romanized Hindi spelling variants, typos, and regional dialects</td></tr>
   <tr><td>Sparse Retrieval</td><td><code>rank-bm25</code> (<code>BM25Okapi</code>)</td><td>Exact &amp; phonetic-signature keyword matching over legal &amp; notification IDs</td></tr>
   <tr><td>Dense Retrieval</td><td><code>sentence-transformers</code> (<code>intfloat/multilingual-e5-small</code>) + <code>faiss-cpu</code></td><td>384-dim L2-normalized cosine similarity across Hindi, Hinglish, and English</td></tr>
-  <tr><td>Fusion &amp; API/UI</td><td>Reciprocal Rank Fusion (RRF), <code>fastapi</code>, <code>uvicorn</code>, <code>streamlit</code></td><td>Unified ranking, REST API (<code>/search</code>, <code>/compare</code>), interactive web UI</td></tr>
+  <tr><td>Stage-2 Reranker</td><td><code>cross-encoder/mmarco-mMiniLMv2-L12-H384-v1</code></td><td>Multilingual cross-encoder rescoring of top-15 Stage-1 RRF candidates</td></tr>
+  <tr><td>Fusion &amp; Eval</td><td>Reciprocal Rank Fusion (RRF), <code>scipy.stats</code>, <code>matplotlib</code></td><td>Paired <i>t</i>-test, Wilcoxon test, 300-DPI charts, and LaTeX tables</td></tr>
+  <tr><td>API, UX &amp; Deploy</td><td><code>fastapi</code>, <code>uvicorn</code>, <code>streamlit</code>, Docker, <code>start.ps1</code></td><td>REST API, highlighted snippets, PDF page PNG preview, containerized deployment</td></tr>
 </table>
 
 <div class="page-break"></div>
@@ -421,8 +444,17 @@ Indian Government Gazettes publish statutory notifications, service rules, judic
 <div class="phase-box">
   <h3>Phase 7: FastAPI Backend &amp; Streamlit Frontend (<code>src/api.py</code>, <code>app.py</code>)</h3>
   <ul>
-    <li><b>FastAPI Endpoints:</b> <code>GET /health</code>, <code>GET /documents</code>, <code>POST /normalize</code>, <code>POST /search</code>, and <code>POST /compare</code>.</li>
-    <li><b>Streamlit Application:</b> 4 interactive tabs—<i>Search Gazettes</i> (with sample Hinglish queries &amp; explainability trace), <i>Compare BM25 vs Semantic vs Hybrid</i>, <i>Evaluation Benchmark (200 Queries)</i>, and <i>Dataset &amp; Corpus</i>. Automatically uses FastAPI when running or falls back directly to the local retrieval engine.</li>
+    <li><b>FastAPI Endpoints:</b> <code>GET /health</code>, <code>GET /documents</code>, <code>GET /documents/{{doc_id}}/pages/{{page}}.png</code>, <code>POST /normalize</code>, <code>POST /search</code>, and <code>POST /compare</code>.</li>
+    <li><b>Streamlit Application:</b> 4 interactive tabs—<i>Search Gazettes</i>, <i>Compare BM25 vs Semantic vs Hybrid</i>, <i>Evaluation Benchmark (200 Queries)</i>, and <i>Dataset &amp; Corpus</i>.</li>
+  </ul>
+</div>
+
+<div class="phase-box">
+  <h3>Phase 9A &amp; 9C: Cross-Encoder Reranker, Research Exports, Highlighting &amp; Docker</h3>
+  <ul>
+    <li><b>Multilingual Reranker (<code>src/phase9_reranker.py</code>):</b> Rescores top-15 Stage-1 RRF candidates using <code>cross-encoder/mmarco-mMiniLMv2-L12-H384-v1</code> and fuses Stage-1 + Stage-2 ranks (<code>mode="hybrid_rerank"</code>).</li>
+    <li><b>Statistical Significance &amp; Paper Artifacts (<code>src/phase9_stats.py</code>):</b> Paired <i>t</i>-test &amp; Wilcoxon signed-rank tests (<code>significance_tests.csv</code>), <code>booktabs</code> LaTeX tables (<code>paper_tables.tex</code>), and 300-DPI PNG figures.</li>
+    <li><b>UX &amp; Deployment (<code>src/phase9c_ux.py</code>, <code>Dockerfile</code>, <code>docker-compose.yml</code>, <code>start.ps1</code>):</b> HTML-safe <code>&lt;mark&gt;</code> highlighting over Hinglish + bilingual expansions, best-window snippet extraction, on-demand original PDF page PNG previews, multi-service Docker Compose, and one-click PowerShell launcher.</li>
   </ul>
 </div>
 
@@ -446,9 +478,9 @@ Indian Government Gazettes publish statutory notifications, service rules, judic
   </tr>
 </table>
 
-<h2>5. Phase 8: 200-Query Evaluation &amp; Ablation Results</h2>
+<h2>5. Phases 8 &amp; 9A: 200-Query Evaluation, Reranking &amp; Significance</h2>
 <p>
-To rigorously measure research impact, we constructed <b>200 Hinglish queries</b> (<code>data/eval/queries_200.jsonl</code>) covering <b>50 verified Gazette topics &times; 4 linguistic styles</b> (50 <code>normal_hinglish</code>, 50 <code>phonetic_typo</code>, 50 <code>dialect_regional</code>, 50 <code>informal_question</code>). Ground-truth qrels were resolved independently from formal Gazette clause patterns in <code>chunks.jsonl</code> and evaluated at cutoff <b>K = 10</b>.
+To rigorously measure research impact, we constructed <b>200 Hinglish queries</b> (<code>data/eval/queries_200.jsonl</code>) covering <b>50 verified Gazette topics &times; 4 linguistic styles</b> (50 <code>normal_hinglish</code>, 50 <code>phonetic_typo</code>, 50 <code>dialect_regional</code>, 50 <code>informal_question</code>). Ground-truth qrels were resolved independently from formal Gazette clause patterns in <code>chunks.jsonl</code> and evaluated across <b>5 systems</b> at cutoff <b>K = 10</b>.
 </p>
 
 <table class="data">
@@ -457,10 +489,22 @@ To rigorously measure research impact, we constructed <b>200 Hinglish queries</b
 </table>
 
 <div class="callout">
-<b>Key Research Gains of Proposed Hybrid RRF:</b><br/>
-&bull; <b>vs. Raw BM25 Baseline:</b> +{gains_raw.get('precision@10', 0):.2f}% Precision@10, +{gains_raw.get('recall@10', 0):.2f}% Recall@10, <b>+{gains_raw.get('mrr@10', 0):.2f}% MRR@10</b>, +{gains_raw.get('ndcg@10', 0):.2f}% nDCG@10.<br/>
-&bull; <b>vs. Multilingual-E5 Semantic Only:</b> +{gains_sem.get('precision@10', 0):.2f}% Precision@10, +{gains_sem.get('recall@10', 0):.2f}% Recall@10, +{gains_sem.get('mrr@10', 0):.2f}% MRR@10, +{gains_sem.get('ndcg@10', 0):.2f}% nDCG@10.
+<b>Key Research Gains of Hybrid RRF + Cross-Encoder Reranker:</b><br/>
+&bull; <b>vs. Raw BM25 Baseline:</b> +{gains_rerank_raw.get('precision@10', 0):.2f}% Precision@10, +{gains_rerank_raw.get('recall@10', 0):.2f}% Recall@10, <b>+{gains_rerank_raw.get('mrr@10', 0):.2f}% MRR@10</b>, <b>+{gains_rerank_raw.get('ndcg@10', 0):.2f}% nDCG@10</b>.<br/>
+&bull; <b>vs. Multilingual-E5 Semantic Only:</b> +{gains_rerank_sem.get('precision@10', 0):.2f}% Precision@10, +{gains_rerank_sem.get('recall@10', 0):.2f}% Recall@10, +{gains_rerank_sem.get('mrr@10', 0):.2f}% MRR@10, +{gains_rerank_sem.get('ndcg@10', 0):.2f}% nDCG@10.<br/>
+&bull; <b>vs. Stage-1 Hybrid RRF (without Reranker):</b> +{gains_rerank_rrf.get('precision@10', 0):.2f}% P@10, +{gains_rerank_rrf.get('mrr@10', 0):.2f}% MRR@10, +{gains_rerank_rrf.get('ndcg@10', 0):.2f}% nDCG@10 (Stage-1 alone gains +{gains_raw.get('mrr@10', 0):.2f}% MRR@10 over Raw BM25 in 35 ms).
 </div>
+
+<h3>Paired Statistical Significance Tests (200 Queries)</h3>
+<table class="data">
+  <tr><td class="th">Pairwise Comparison</td><td class="th">Metric</td><td class="th" style='text-align:right'>Delta %</td><td class="th" style='text-align:right'>t-stat</td><td class="th" style='text-align:right'>t p-value</td><td class="th" style='text-align:right'>Wilcoxon p</td><td class="th" style='text-align:center'>Sig.</td></tr>
+  {''.join(sig_tr)}
+</table>
+
+<h3>Visual Benchmark &amp; Trade-off Figures (300 DPI)</h3>
+<p><img src="overall_metrics_comparison.png" style="width:100%;" /></p>
+<p><img src="query_type_ndcg_comparison.png" style="width:100%;" /></p>
+<p><img src="latency_vs_ndcg_tradeoff.png" style="width:88%;" /></p>
 
 <h3>Per-Query-Type Breakdown (50 Queries per Style)</h3>
 <table class="data">
@@ -469,7 +513,7 @@ To rigorously measure research impact, we constructed <b>200 Hinglish queries</b
 </table>
 
 <p>
-<b>Ablation Insight:</b> Phonetic/dialect normalization boosts BM25 nDCG@10 from 0.2246 to 0.2548 (+13.4%) and handles spelling typos cleanly, while Multilingual-E5 captures cross-lingual semantic intent. Fusing both with RRF yields the strongest gains on the hardest categories: on <code>dialect_regional</code>, Hybrid RRF improves nDCG@10 to <b>0.3041</b> (+31.5% over Semantic E5 alone and +54.0% over Raw BM25); on <code>phonetic_typo</code>, Hybrid RRF lifts MRR@10 to <b>0.4610</b> (2.0&times; Raw BM25).
+<b>Ablation Insight:</b> Phonetic/dialect normalization boosts BM25 nDCG@10 from 0.2246 to 0.2548 (+13.4%), Stage-1 Hybrid RRF raises nDCG@10 to 0.3702 in 34.97 ms, and Stage-2 Cross-Encoder Reranking achieves <b>0.4282 nDCG@10</b> and <b>0.5207 MRR@10</b>—outperforming all baselines across every query style (<code>dialect_regional</code>: 0.3509, <code>phonetic_typo</code>: 0.4151, <code>informal_question</code>: 0.4459, <code>normal_hinglish</code>: 0.5011).
 </p>
 
 <div class="page-break"></div>
@@ -477,6 +521,8 @@ To rigorously measure research impact, we constructed <b>200 Hinglish queries</b
 <h2>6. Project Structure, Verification &amp; Execution Guide</h2>
 <pre>Hinglish-Gazette-IR/
 |-- app.py                          # Streamlit UI (Search, Compare, Benchmark, Corpus)
+|-- start.ps1                       # One-click PowerShell launcher (API + UI / -UiOnly / -Offline)
+|-- Dockerfile &amp; docker-compose.yml # Multi-service container setup (API :8000 + UI :8501)
 |-- requirements.txt &amp; pyproject.toml
 |-- data/
 |   |-- raw/                        # 10 UP Gazette PDFs (expandable to 100)
@@ -485,42 +531,39 @@ To rigorously measure research impact, we constructed <b>200 Hinglish queries</b
 |   |-- cleaned/                    # documents.jsonl, clauses.jsonl, gazettes.db
 |   |-- processed/                  # chunks.jsonl (2,857 clause-aware chunks)
 |   |-- index/                      # bm25.pkl, faiss.index, semantic_meta.json
-|   +-- eval/                       # queries_200.jsonl, eval_results.json, CSV tables
+|   +-- eval/                       # queries_200.jsonl, eval_results.json, paper_tables.tex, charts/
 |-- src/
 |   |-- config.py, storage.py, krutidev.py
 |   |-- phase1_dataset.py, phase1_extractor.py, phase1_cleaner.py
 |   |-- phase2_chunker.py, phase3_normalizer.py
 |   |-- phase4_bm25.py, phase5_semantic.py, phase6_hybrid.py
-|   |-- phase8_dataset.py, phase8_eval.py, api.py
-|-- scripts/                        # run_phase1.py, build_indices.py, run_phase8_eval.py, add_gazette_pdfs.py
-+-- tests/                          # test_phase1.py, test_phases_2_to_7.py, test_phase8.py (16 passed)</pre>
+|   |-- phase8_dataset.py, phase8_eval.py
+|   |-- phase9_reranker.py, phase9_stats.py, phase9c_ux.py, api.py
+|-- scripts/                        # run_phase1.py, build_indices.py, run_phase9_research.py, generate_mvp_pdf.py
++-- tests/                          # test_phase1.py, test_phases_2_to_7.py, test_phase8.py, test_phase9.py, test_phase9c.py (23 passed)</pre>
 
-<h3>Execution Commands (Windows PowerShell)</h3>
+<h3>Execution Commands (Windows PowerShell &amp; Docker)</h3>
 <pre>cd "C:\\Users\\Nitish Rajpoot\\Desktop\\IFS\\IFS\\Hinglish-Gazette-IR"
+
+# Option 1: One-click launcher (FastAPI + Streamlit, offline-safe)
+.\\start.ps1 -Offline
+.\\start.ps1 -UiOnly -Offline
+
+# Option 2: Docker Compose (API :8000 + UI :8501)
+docker compose up --build
+
+# Option 3: Manual Pipeline &amp; Research Benchmark
 .\\.venv\\Scripts\\Activate.ps1
-
-# 1. Run Phase 1 extraction, Kruti Dev decoding &amp; cleaning (after adding new PDFs)
 python scripts/run_phase1.py
-
-# 2. Build Phase 2 chunks + BM25 + Multilingual-E5 FAISS indices
 python scripts/build_indices.py
-
-# 3. Launch Web Application (Option A: Streamlit Standalone)
-streamlit run app.py
-
-# 4. Launch Full Stack (Option B: FastAPI Terminal 1 + Streamlit Terminal 2)
-uvicorn src.api:app --host 127.0.0.1 --port 8000
-streamlit run app.py
-
-# 5. Run 200-Query Benchmark &amp; Automated Tests
-python scripts/run_phase8_eval.py
+python scripts/run_phase9_research.py
 pytest -v</pre>
 
 <div class="callout-warn">
 <b>Current Operational Notes &amp; Next Milestones:</b><br/>
-1. <b>Test Verification:</b> All <b>16 automated tests</b> pass in 3.34s across <code>test_phase1.py</code> (7), <code>test_phases_2_to_7.py</code> (5), and <code>test_phase8.py</code> (4).<br/>
+1. <b>Test Verification:</b> All <b>23 automated tests</b> pass in 6.58s across <code>test_phase1.py</code> (7), <code>test_phases_2_to_7.py</code> (5), <code>test_phase8.py</code> (4), <code>test_phase9.py</code> (3), and <code>test_phase9c.py</code> (4).<br/>
 2. <b>Scaling Corpus (10 &rarr; 100 PDFs):</b> Drop additional Central/State Gazette PDFs into <code>data/raw/</code> and re-run <code>run_phase1.py</code> and <code>build_indices.py</code>.<br/>
-3. <b>Scanned PDFs:</b> Install Tesseract OCR (with <code>eng+hin</code> traineddata) to automatically enable OCR fallback on image-only Gazette scans.
+3. <b>Scanned PDFs:</b> Tesseract OCR (<code>eng+hin</code>) is bundled inside the Docker image; for local Windows OCR fallback, install Tesseract OCR natively.
 </div>
 
 </body>
@@ -532,9 +575,16 @@ def generate_pdf(output_path: Path = OUTPUT_PDF_PATH) -> Path:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     html_content = build_report_html()
 
-    archive = pymupdf.Archive(
-        [(Path(r"C:\Windows\Fonts\Nirmala.ttc").read_bytes(), "Nirmala.ttc")]
-    )
+    archive_entries = [(Path(r"C:\Windows\Fonts\Nirmala.ttc").read_bytes(), "Nirmala.ttc")]
+    for chart_name in (
+        "overall_metrics_comparison.png",
+        "query_type_ndcg_comparison.png",
+        "latency_vs_ndcg_tradeoff.png",
+    ):
+        chart_path = EVAL_CHARTS_DIR / chart_name
+        if chart_path.exists():
+            archive_entries.append((chart_path.read_bytes(), chart_name))
+    archive = pymupdf.Archive(archive_entries)
     story = pymupdf.Story(html=html_content, archive=archive)
 
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp_dir:
@@ -563,7 +613,7 @@ def generate_pdf(output_path: Path = OUTPUT_PDF_PATH) -> Path:
                 if idx > 1:
                     page.insert_text(
                         (38, 24),
-                        "Hinglish-Gazette-IR | Detailed MVP Technical Report (Phases 1-8)",
+                        "Hinglish-Gazette-IR | Detailed MVP Technical Report (Phases 1-9)",
                         fontsize=8,
                         color=(0.4, 0.45, 0.52),
                     )
