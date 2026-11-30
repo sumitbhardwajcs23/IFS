@@ -13,14 +13,18 @@ from src.config import (
     CATEGORY_TARGETS,
     DOCUMENTS_JSONL_PATH,
     EVAL_CATEGORY_CSV_PATH,
+    EVAL_CHARTS_DIR,
     EVAL_COMPARISON_CSV_PATH,
+    EVAL_LATEX_PATH,
     EVAL_RESULTS_PATH,
+    EVAL_SIGNIFICANCE_CSV_PATH,
     MANIFEST_PATH,
 )
 from src.phase1_dataset import dataset_target_progress
 from src.phase4_bm25 import BM25Retriever
 from src.phase5_semantic import SemanticRetriever
 from src.phase6_hybrid import HybridRetriever
+from src.phase9_reranker import CrossEncoderReranker
 from src.storage import read_jsonl
 
 API_URL = os.environ.get("GAZETTE_API_URL", "http://127.0.0.1:8000")
@@ -39,7 +43,8 @@ SAMPLE_QUERIES = [
 def load_local_retriever() -> HybridRetriever:
     bm25 = BM25Retriever.load()
     semantic = SemanticRetriever.load()
-    return HybridRetriever(bm25_retriever=bm25, semantic_retriever=semantic)
+    reranker = CrossEncoderReranker()
+    return HybridRetriever(bm25_retriever=bm25, semantic_retriever=semantic, reranker=reranker)
 
 
 def _api_is_available() -> bool:
@@ -130,12 +135,15 @@ def _render_result_card(item: dict[str, Any], show_scores: bool = True) -> None:
         st.caption(" | ".join(meta_parts))
 
         if show_scores:
-            cols = st.columns(3)
+            has_rerank = item.get("rerank_score") is not None
+            cols = st.columns(4 if has_rerank else 3)
             cols[0].metric("RRF Score", f"{item['rrf_score']:.4f}" if item.get("rrf_score") is not None else "—")
             bm25_label = f"#{item['bm25_rank']} ({item['bm25_score']:.2f})" if item.get("bm25_rank") else "—"
             sem_label = f"#{item['semantic_rank']} ({item['semantic_score']:.3f})" if item.get("semantic_rank") else "—"
             cols[1].metric("BM25", bm25_label)
             cols[2].metric("Semantic (E5)", sem_label)
+            if has_rerank:
+                cols[3].metric("Cross-Encoder", f"#{item['rerank_rank']} ({item['rerank_score']:.2f})")
 
         st.write(item.get("text", ""))
 
@@ -159,9 +167,10 @@ def main() -> None:
         st.header("Retrieval Settings")
         mode = st.selectbox(
             "Retrieval Mode",
-            options=["hybrid", "bm25", "semantic"],
+            options=["hybrid", "hybrid_rerank", "bm25", "semantic"],
             format_func=lambda m: {
                 "hybrid": "Hybrid RRF (BM25 + Multilingual-E5)",
+                "hybrid_rerank": "Hybrid RRF + Multilingual Reranker",
                 "bm25": "BM25 Keyword Only",
                 "semantic": "Semantic (Multilingual-E5) Only",
             }[m],
@@ -288,8 +297,35 @@ def main() -> None:
             st.subheader("Breakdown by Hinglish Query Style (50 Queries Each)")
             cat_df = pd.read_csv(EVAL_CATEGORY_CSV_PATH)
             st.dataframe(cat_df.drop(columns=["system_key"]), use_container_width=True)
+
+            if EVAL_SIGNIFICANCE_CSV_PATH.exists():
+                st.subheader("Paired Statistical Significance Tests (t-test & Wilcoxon)")
+                sig_df = pd.read_csv(EVAL_SIGNIFICANCE_CSV_PATH)
+                st.dataframe(sig_df, use_container_width=True)
+
+            chart_files = [
+                ("Overall Metrics Comparison", EVAL_CHARTS_DIR / "overall_metrics_comparison.png"),
+                ("nDCG@10 by Query Style", EVAL_CHARTS_DIR / "query_type_ndcg_comparison.png"),
+                ("Accuracy vs. Latency Trade-off", EVAL_CHARTS_DIR / "latency_vs_ndcg_tradeoff.png"),
+            ]
+            available_charts = [(lbl, p) for lbl, p in chart_files if p.exists()]
+            if available_charts:
+                st.subheader("Publication Figures (300 DPI)")
+                for lbl, p in available_charts:
+                    st.image(str(p), caption=lbl, use_container_width=True)
+
+            if EVAL_LATEX_PATH.exists():
+                tex_src = EVAL_LATEX_PATH.read_text(encoding="utf-8")
+                with st.expander("LaTeX Paper Tables (booktabs)", expanded=False):
+                    st.code(tex_src, language="latex")
+                    st.download_button(
+                        "Download paper_tables.tex",
+                        data=tex_src,
+                        file_name="paper_tables.tex",
+                        mime="text/plain",
+                    )
         else:
-            st.info("Run `python scripts/run_phase8_eval.py` to generate the 200-query benchmark report.")
+            st.info("Run `python scripts/run_phase9_research.py` to generate the benchmark report.")
 
     with tab_corpus:
         if MANIFEST_PATH.exists():

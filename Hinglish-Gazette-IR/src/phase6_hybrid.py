@@ -5,7 +5,12 @@ from __future__ import annotations
 import time
 from typing import Any
 
-from src.config import DEFAULT_BM25_WEIGHT, DEFAULT_SEMANTIC_WEIGHT, RRF_K
+from src.config import (
+    DEFAULT_BM25_WEIGHT,
+    DEFAULT_SEMANTIC_WEIGHT,
+    RERANK_CANDIDATE_K,
+    RRF_K,
+)
 from src.phase3_normalizer import HinglishNormalizer, NormalizedQuery
 
 
@@ -61,12 +66,14 @@ class HybridRetriever:
         self,
         bm25_retriever: Any,
         semantic_retriever: Any,
+        reranker: Any | None = None,
         rrf_k: int = RRF_K,
         bm25_weight: float = DEFAULT_BM25_WEIGHT,
         semantic_weight: float = DEFAULT_SEMANTIC_WEIGHT,
     ) -> None:
         self.bm25 = bm25_retriever
         self.semantic = semantic_retriever
+        self.reranker = reranker
         self.rrf_k = rrf_k
         self.bm25_weight = bm25_weight
         self.semantic_weight = semantic_weight
@@ -81,7 +88,7 @@ class HybridRetriever:
         category: str | None = None,
         candidate_k: int | None = None,
     ) -> dict[str, Any]:
-        """Run retrieval in 'bm25', 'semantic', or 'hybrid' mode and return normalized trace + hits."""
+        """Run retrieval in 'bm25', 'semantic', 'hybrid', or 'hybrid_rerank' mode."""
         t0 = time.perf_counter()
         normalized: NormalizedQuery = self.normalizer.normalize(query)
         fetch_k = candidate_k or max(top_k * 3, 30)
@@ -98,23 +105,33 @@ class HybridRetriever:
             )
             for idx, h in enumerate(hits, start=1):
                 h["rank"] = idx
-        elif mode == "hybrid":
+        elif mode in {"hybrid", "hybrid_rerank"}:
+            stage1_k = max(top_k * 2, RERANK_CANDIDATE_K) if mode == "hybrid_rerank" else top_k
             bm25_hits = self.bm25.search(
-                query, top_k=fetch_k, use_normalization=use_normalization, category=category
+                query, top_k=max(fetch_k, stage1_k), use_normalization=use_normalization, category=category
             )
             sem_hits = self.semantic.search(
-                query, top_k=fetch_k, use_normalization=use_normalization, category=category
+                query, top_k=max(fetch_k, stage1_k), use_normalization=use_normalization, category=category
             )
-            hits = reciprocal_rank_fusion(
+            stage1_hits = reciprocal_rank_fusion(
                 bm25_results=bm25_hits,
                 semantic_results=sem_hits,
-                top_k=top_k,
+                top_k=stage1_k,
                 rrf_k=self.rrf_k,
                 bm25_weight=self.bm25_weight,
                 semantic_weight=self.semantic_weight,
             )
+            if mode == "hybrid_rerank":
+                if self.reranker is None:
+                    raise ValueError("mode='hybrid_rerank' requires a configured CrossEncoderReranker.")
+                effective_q = normalized.semantic_query if use_normalization else query.strip()
+                hits = self.reranker.rerank(query=effective_q, candidates=stage1_hits, top_k=top_k)
+            else:
+                hits = stage1_hits
         else:
-            raise ValueError(f"Unsupported mode: {mode}. Expected 'hybrid', 'bm25', or 'semantic'.")
+            raise ValueError(
+                f"Unsupported mode: {mode}. Expected 'hybrid', 'hybrid_rerank', 'bm25', or 'semantic'."
+            )
 
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
         return {
@@ -133,8 +150,8 @@ class HybridRetriever:
         top_k: int = 5,
         category: str | None = None,
     ) -> dict[str, Any]:
-        """Run baseline BM25, Semantic, and Normalized Hybrid RRF side by side."""
-        return {
+        """Run baseline BM25, Semantic, Hybrid RRF, and optional Reranker side by side."""
+        result = {
             "query": query,
             "normalization": self.normalizer.normalize(query).to_dict(),
             "bm25_raw": self.search(
@@ -150,3 +167,8 @@ class HybridRetriever:
                 query, top_k=top_k, mode="hybrid", use_normalization=True, category=category
             )["results"],
         }
+        if self.reranker is not None:
+            result["hybrid_rerank"] = self.search(
+                query, top_k=top_k, mode="hybrid_rerank", use_normalization=True, category=category
+            )["results"]
+        return result

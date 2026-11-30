@@ -7,12 +7,21 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
+from tqdm import tqdm
 
 from src.config import (
     EVAL_CATEGORY_CSV_PATH,
+    EVAL_CHARTS_DIR,
     EVAL_COMPARISON_CSV_PATH,
+    EVAL_LATEX_PATH,
     EVAL_QUERIES_PATH,
     EVAL_RESULTS_PATH,
+    EVAL_SIGNIFICANCE_CSV_PATH,
+)
+from src.phase9_stats import (
+    compute_significance_tests,
+    generate_latex_tables,
+    generate_paper_charts,
 )
 from src.storage import read_jsonl, write_json
 
@@ -98,17 +107,25 @@ def evaluate_models(
         ("semantic_e5", "Multilingual-E5 Semantic", "semantic", True),
         ("hybrid_rrf", "Proposed Hybrid RRF", "hybrid", True),
     ]
+    if getattr(hybrid_retriever, "reranker", None) is not None:
+        systems.append(("hybrid_rerank", "Hybrid RRF + Reranker", "hybrid_rerank", True))
 
     summary_rows: list[dict[str, Any]] = []
     category_rows: list[dict[str, Any]] = []
     per_system_details: dict[str, Any] = {}
+    per_query_scores: dict[str, list[dict[str, float]]] = {}
 
     for sys_key, sys_label, mode, use_norm in systems:
         all_scores: list[dict[str, float]] = []
         by_type: dict[str, list[dict[str, float]]] = {}
         latencies_ms: list[float] = []
 
-        for qrec in eval_queries:
+        iterator = (
+            tqdm(eval_queries, desc=sys_label, unit="q")
+            if len(eval_queries) >= 50
+            else eval_queries
+        )
+        for qrec in iterator:
             resp = hybrid_retriever.search(
                 query=qrec["query"],
                 top_k=k,
@@ -161,6 +178,7 @@ def evaluate_models(
                 }
             )
 
+        per_query_scores[sys_key] = all_scores
         per_system_details[sys_key] = {
             "label": sys_label,
             "overall": overall,
@@ -168,23 +186,28 @@ def evaluate_models(
             "by_query_type": cat_breakdown,
         }
 
-    # Compute relative gains of Proposed Hybrid RRF over Raw BM25 and Semantic-only
+    # Compute relative gains of Proposed Hybrid RRF (and Hybrid+Rerank if enabled)
     by_key = {row["system_key"]: row for row in summary_rows}
     improvements: dict[str, dict[str, float]] = {}
-    if "hybrid_rrf" in by_key:
-        hyb = by_key["hybrid_rrf"]
-        for base_key in ("bm25_raw", "bm25_normalized", "semantic_e5"):
-            if base_key in by_key:
-                base = by_key[base_key]
-                improvements[f"vs_{base_key}"] = {
-                    metric: round(
-                        ((hyb[metric] - base[metric]) / base[metric] * 100.0)
-                        if base[metric] > 0
-                        else 0.0,
-                        2,
-                    )
-                    for metric in (f"precision@{k}", f"recall@{k}", f"mrr@{k}", f"ndcg@{k}")
-                }
+    target_keys = [k_name for k_name in ("hybrid_rrf", "hybrid_rerank") if k_name in by_key]
+    for tgt_key in target_keys:
+        tgt = by_key[tgt_key]
+        prefix = "" if tgt_key == "hybrid_rrf" else "rerank_"
+        for base_key in ("bm25_raw", "bm25_normalized", "semantic_e5", "hybrid_rrf"):
+            if base_key == tgt_key or base_key not in by_key:
+                continue
+            base = by_key[base_key]
+            improvements[f"{prefix}vs_{base_key}"] = {
+                metric: round(
+                    ((tgt[metric] - base[metric]) / base[metric] * 100.0)
+                    if base[metric] > 0
+                    else 0.0,
+                    2,
+                )
+                for metric in (f"precision@{k}", f"recall@{k}", f"mrr@{k}", f"ndcg@{k}")
+            }
+
+    significance_rows = compute_significance_tests(per_query_scores, k=k)
 
     return {
         "k": k,
@@ -193,6 +216,7 @@ def evaluate_models(
         "summary": summary_rows,
         "per_category": category_rows,
         "improvements_pct": improvements,
+        "significance": significance_rows,
         "details": per_system_details,
     }
 
@@ -202,9 +226,19 @@ def save_evaluation_reports(
     json_path: Path = EVAL_RESULTS_PATH,
     comparison_csv_path: Path = EVAL_COMPARISON_CSV_PATH,
     category_csv_path: Path = EVAL_CATEGORY_CSV_PATH,
+    significance_csv_path: Path = EVAL_SIGNIFICANCE_CSV_PATH,
+    latex_path: Path = EVAL_LATEX_PATH,
+    charts_dir: Path = EVAL_CHARTS_DIR,
+    export_paper_artifacts: bool = True,
 ) -> None:
-    """Persist Phase 8 benchmark JSON and CSV tables."""
+    """Persist Phase 8-9 benchmark JSON, CSV tables, LaTeX tables, and PNG charts."""
     write_json(json_path, report)
     comparison_csv_path.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(report["summary"]).to_csv(comparison_csv_path, index=False, encoding="utf-8")
     pd.DataFrame(report["per_category"]).to_csv(category_csv_path, index=False, encoding="utf-8")
+    sig_rows = report.get("significance", [])
+    if sig_rows:
+        pd.DataFrame(sig_rows).to_csv(significance_csv_path, index=False, encoding="utf-8")
+    if export_paper_artifacts:
+        generate_latex_tables(report, sig_rows, latex_path)
+        generate_paper_charts(report, charts_dir)

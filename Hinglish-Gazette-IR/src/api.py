@@ -14,13 +14,14 @@ from src.phase3_normalizer import HinglishNormalizer
 from src.phase4_bm25 import BM25Retriever
 from src.phase5_semantic import SemanticRetriever
 from src.phase6_hybrid import HybridRetriever
+from src.phase9_reranker import CrossEncoderReranker
 from src.storage import read_jsonl
 
 
 class SearchRequest(BaseModel):
     query: str = Field(..., min_length=1, description="User query in Hinglish, Hindi, English, or dialect.")
     top_k: int = Field(default=10, ge=1, le=50)
-    mode: Literal["hybrid", "bm25", "semantic"] = "hybrid"
+    mode: Literal["hybrid", "hybrid_rerank", "bm25", "semantic"] = "hybrid"
     use_normalization: bool = True
     category: str | None = None
 
@@ -35,7 +36,8 @@ class CompareRequest(BaseModel):
 def get_retriever() -> HybridRetriever:
     bm25 = BM25Retriever.load()
     semantic = SemanticRetriever.load()
-    return HybridRetriever(bm25_retriever=bm25, semantic_retriever=semantic)
+    reranker = CrossEncoderReranker()
+    return HybridRetriever(bm25_retriever=bm25, semantic_retriever=semantic, reranker=reranker)
 
 
 @lru_cache(maxsize=1)

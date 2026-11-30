@@ -26,11 +26,18 @@ BM25_INDEX_PATH = INDEX_DIR / "bm25.pkl"
 FAISS_INDEX_PATH = INDEX_DIR / "faiss.index"
 SEMANTIC_META_PATH = INDEX_DIR / "semantic_meta.json"
 
-# Phase 8 evaluation artifacts
+# Phase 8-9 evaluation & research artifacts
 EVAL_QUERIES_PATH = EVAL_DIR / "queries_200.jsonl"
 EVAL_RESULTS_PATH = EVAL_DIR / "eval_results.json"
 EVAL_COMPARISON_CSV_PATH = EVAL_DIR / "comparison_table.csv"
 EVAL_CATEGORY_CSV_PATH = EVAL_DIR / "per_category_metrics.csv"
+EVAL_SIGNIFICANCE_CSV_PATH = EVAL_DIR / "significance_tests.csv"
+EVAL_LATEX_PATH = EVAL_DIR / "paper_tables.tex"
+EVAL_CHARTS_DIR = EVAL_DIR / "charts"
+
+# Phase 9: Multilingual Cross-Encoder Reranker
+RERANKER_MODEL_NAME = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
+RERANK_CANDIDATE_K = 15
 
 # Dataset planning targets from project spec (100 PDFs total)
 CATEGORY_TARGETS = {

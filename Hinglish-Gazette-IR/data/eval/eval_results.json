@@ -11,7 +11,7 @@
       "recall@10": 0.2719,
       "mrr@10": 0.2305,
       "ndcg@10": 0.2246,
-      "avg_latency_ms": 10.26
+      "avg_latency_ms": 10.39
     },
     {
       "system_key": "bm25_normalized",
@@ -21,7 +21,7 @@
       "recall@10": 0.2989,
       "mrr@10": 0.2632,
       "ndcg@10": 0.2548,
-      "avg_latency_ms": 15.48
+      "avg_latency_ms": 16.17
     },
     {
       "system_key": "semantic_e5",
@@ -31,7 +31,7 @@
       "recall@10": 0.3789,
       "mrr@10": 0.4224,
       "ndcg@10": 0.335,
-      "avg_latency_ms": 18.65
+      "avg_latency_ms": 19.85
     },
     {
       "system_key": "hybrid_rrf",
@@ -41,7 +41,17 @@
       "recall@10": 0.4132,
       "mrr@10": 0.4632,
       "ndcg@10": 0.3702,
-      "avg_latency_ms": 34.14
+      "avg_latency_ms": 34.97
+    },
+    {
+      "system_key": "hybrid_rerank",
+      "system": "Hybrid RRF + Reranker",
+      "num_queries": 200,
+      "precision@10": 0.179,
+      "recall@10": 0.4606,
+      "mrr@10": 0.5207,
+      "ndcg@10": 0.4282,
+      "avg_latency_ms": 991.52
     }
   ],
   "per_category": [
@@ -204,6 +214,46 @@
       "recall@10": 0.3834,
       "mrr@10": 0.461,
       "ndcg@10": 0.3549
+    },
+    {
+      "system_key": "hybrid_rerank",
+      "system": "Hybrid RRF + Reranker",
+      "query_type": "dialect_regional",
+      "num_queries": 50,
+      "precision@10": 0.156,
+      "recall@10": 0.4105,
+      "mrr@10": 0.4036,
+      "ndcg@10": 0.3509
+    },
+    {
+      "system_key": "hybrid_rerank",
+      "system": "Hybrid RRF + Reranker",
+      "query_type": "informal_question",
+      "num_queries": 50,
+      "precision@10": 0.178,
+      "recall@10": 0.4825,
+      "mrr@10": 0.5291,
+      "ndcg@10": 0.4459
+    },
+    {
+      "system_key": "hybrid_rerank",
+      "system": "Hybrid RRF + Reranker",
+      "query_type": "normal_hinglish",
+      "num_queries": 50,
+      "precision@10": 0.204,
+      "recall@10": 0.5165,
+      "mrr@10": 0.6227,
+      "ndcg@10": 0.5011
+    },
+    {
+      "system_key": "hybrid_rerank",
+      "system": "Hybrid RRF + Reranker",
+      "query_type": "phonetic_typo",
+      "num_queries": 50,
+      "precision@10": 0.178,
+      "recall@10": 0.4328,
+      "mrr@10": 0.5274,
+      "ndcg@10": 0.4151
     }
   ],
   "improvements_pct": {
@@ -224,8 +274,394 @@
       "recall@10": 9.05,
       "mrr@10": 9.66,
       "ndcg@10": 10.51
+    },
+    "rerank_vs_bm25_raw": {
+      "precision@10": 93.51,
+      "recall@10": 69.4,
+      "mrr@10": 125.9,
+      "ndcg@10": 90.65
+    },
+    "rerank_vs_bm25_normalized": {
+      "precision@10": 74.63,
+      "recall@10": 54.1,
+      "mrr@10": 97.83,
+      "ndcg@10": 68.05
+    },
+    "rerank_vs_semantic_e5": {
+      "precision@10": 30.18,
+      "recall@10": 21.56,
+      "mrr@10": 23.27,
+      "ndcg@10": 27.82
+    },
+    "rerank_vs_hybrid_rrf": {
+      "precision@10": 23.45,
+      "recall@10": 11.47,
+      "mrr@10": 12.41,
+      "ndcg@10": 15.67
     }
   },
+  "significance": [
+    {
+      "comparison": "Hybrid RRF vs. BM25 (Raw)",
+      "system_a": "hybrid_rrf",
+      "system_b": "bm25_raw",
+      "metric": "precision@10",
+      "mean_a": 0.145,
+      "mean_b": 0.0925,
+      "delta": 0.0525,
+      "delta_pct": 56.76,
+      "t_stat": 5.0993,
+      "t_pvalue": 7.917e-07,
+      "w_stat": 829.5,
+      "w_pvalue": 2.722e-07,
+      "significance": "***"
+    },
+    {
+      "comparison": "Hybrid RRF vs. BM25 (Raw)",
+      "system_a": "hybrid_rrf",
+      "system_b": "bm25_raw",
+      "metric": "recall@10",
+      "mean_a": 0.4132,
+      "mean_b": 0.2719,
+      "delta": 0.1414,
+      "delta_pct": 52.0,
+      "t_stat": 5.9445,
+      "t_pvalue": 1.224e-08,
+      "w_stat": 721.5,
+      "w_pvalue": 3.204e-08,
+      "significance": "***"
+    },
+    {
+      "comparison": "Hybrid RRF vs. BM25 (Raw)",
+      "system_a": "hybrid_rrf",
+      "system_b": "bm25_raw",
+      "metric": "mrr@10",
+      "mean_a": 0.4632,
+      "mean_b": 0.2305,
+      "delta": 0.2327,
+      "delta_pct": 100.94,
+      "t_stat": 7.9529,
+      "t_pvalue": 1.344e-13,
+      "w_stat": 705.0,
+      "w_pvalue": 3.57e-12,
+      "significance": "***"
+    },
+    {
+      "comparison": "Hybrid RRF vs. BM25 (Raw)",
+      "system_a": "hybrid_rrf",
+      "system_b": "bm25_raw",
+      "metric": "ndcg@10",
+      "mean_a": 0.3702,
+      "mean_b": 0.2246,
+      "delta": 0.1456,
+      "delta_pct": 64.84,
+      "t_stat": 7.0208,
+      "t_pvalue": 3.404e-11,
+      "w_stat": 1206.0,
+      "w_pvalue": 1.305e-10,
+      "significance": "***"
+    },
+    {
+      "comparison": "Hybrid RRF vs. BM25 (Normalized)",
+      "system_a": "hybrid_rrf",
+      "system_b": "bm25_normalized",
+      "metric": "precision@10",
+      "mean_a": 0.145,
+      "mean_b": 0.1025,
+      "delta": 0.0425,
+      "delta_pct": 41.46,
+      "t_stat": 4.3107,
+      "t_pvalue": 2.558e-05,
+      "w_stat": 864.0,
+      "w_pvalue": 1.247e-05,
+      "significance": "***"
+    },
+    {
+      "comparison": "Hybrid RRF vs. BM25 (Normalized)",
+      "system_a": "hybrid_rrf",
+      "system_b": "bm25_normalized",
+      "metric": "recall@10",
+      "mean_a": 0.4132,
+      "mean_b": 0.2989,
+      "delta": 0.1144,
+      "delta_pct": 38.27,
+      "t_stat": 5.0145,
+      "t_pvalue": 1.173e-06,
+      "w_stat": 783.0,
+      "w_pvalue": 2.721e-06,
+      "significance": "***"
+    },
+    {
+      "comparison": "Hybrid RRF vs. BM25 (Normalized)",
+      "system_a": "hybrid_rrf",
+      "system_b": "bm25_normalized",
+      "metric": "mrr@10",
+      "mean_a": 0.4632,
+      "mean_b": 0.2632,
+      "delta": 0.2,
+      "delta_pct": 76.01,
+      "t_stat": 6.9881,
+      "t_pvalue": 4.104e-11,
+      "w_stat": 861.0,
+      "w_pvalue": 4.312e-10,
+      "significance": "***"
+    },
+    {
+      "comparison": "Hybrid RRF vs. BM25 (Normalized)",
+      "system_a": "hybrid_rrf",
+      "system_b": "bm25_normalized",
+      "metric": "ndcg@10",
+      "mean_a": 0.3702,
+      "mean_b": 0.2548,
+      "delta": 0.1154,
+      "delta_pct": 45.31,
+      "t_stat": 5.741,
+      "t_pvalue": 3.474e-08,
+      "w_stat": 1461.0,
+      "w_pvalue": 2.234e-08,
+      "significance": "***"
+    },
+    {
+      "comparison": "Hybrid RRF vs. Multilingual-E5",
+      "system_a": "hybrid_rrf",
+      "system_b": "semantic_e5",
+      "metric": "precision@10",
+      "mean_a": 0.145,
+      "mean_b": 0.1375,
+      "delta": 0.0075,
+      "delta_pct": 5.45,
+      "t_stat": 0.8392,
+      "t_pvalue": 0.4024,
+      "w_stat": 1203.5,
+      "w_pvalue": 0.1736,
+      "significance": "ns"
+    },
+    {
+      "comparison": "Hybrid RRF vs. Multilingual-E5",
+      "system_a": "hybrid_rrf",
+      "system_b": "semantic_e5",
+      "metric": "recall@10",
+      "mean_a": 0.4132,
+      "mean_b": 0.3789,
+      "delta": 0.0343,
+      "delta_pct": 9.05,
+      "t_stat": 1.9977,
+      "t_pvalue": 0.04712,
+      "w_stat": 1104.5,
+      "w_pvalue": 0.06306,
+      "significance": "*"
+    },
+    {
+      "comparison": "Hybrid RRF vs. Multilingual-E5",
+      "system_a": "hybrid_rrf",
+      "system_b": "semantic_e5",
+      "metric": "mrr@10",
+      "mean_a": 0.4632,
+      "mean_b": 0.4224,
+      "delta": 0.0408,
+      "delta_pct": 9.67,
+      "t_stat": 1.8884,
+      "t_pvalue": 0.06043,
+      "w_stat": 1764.0,
+      "w_pvalue": 0.07645,
+      "significance": "ns"
+    },
+    {
+      "comparison": "Hybrid RRF vs. Multilingual-E5",
+      "system_a": "hybrid_rrf",
+      "system_b": "semantic_e5",
+      "metric": "ndcg@10",
+      "mean_a": 0.3702,
+      "mean_b": 0.335,
+      "delta": 0.0352,
+      "delta_pct": 10.5,
+      "t_stat": 2.2461,
+      "t_pvalue": 0.02579,
+      "w_stat": 3060.0,
+      "w_pvalue": 0.03061,
+      "significance": "*"
+    },
+    {
+      "comparison": "Hybrid+Rerank vs. BM25 (Raw)",
+      "system_a": "hybrid_rerank",
+      "system_b": "bm25_raw",
+      "metric": "precision@10",
+      "mean_a": 0.179,
+      "mean_b": 0.0925,
+      "delta": 0.0865,
+      "delta_pct": 93.51,
+      "t_stat": 8.1589,
+      "t_pvalue": 3.773e-14,
+      "w_stat": 287.5,
+      "w_pvalue": 8.433e-14,
+      "significance": "***"
+    },
+    {
+      "comparison": "Hybrid+Rerank vs. BM25 (Raw)",
+      "system_a": "hybrid_rerank",
+      "system_b": "bm25_raw",
+      "metric": "recall@10",
+      "mean_a": 0.4606,
+      "mean_b": 0.2719,
+      "delta": 0.1887,
+      "delta_pct": 69.41,
+      "t_stat": 8.06,
+      "t_pvalue": 6.955e-14,
+      "w_stat": 283.0,
+      "w_pvalue": 1.097e-13,
+      "significance": "***"
+    },
+    {
+      "comparison": "Hybrid+Rerank vs. BM25 (Raw)",
+      "system_a": "hybrid_rerank",
+      "system_b": "bm25_raw",
+      "metric": "mrr@10",
+      "mean_a": 0.5207,
+      "mean_b": 0.2305,
+      "delta": 0.2902,
+      "delta_pct": 125.88,
+      "t_stat": 9.4149,
+      "t_pvalue": 1.211e-17,
+      "w_stat": 518.5,
+      "w_pvalue": 6.894e-15,
+      "significance": "***"
+    },
+    {
+      "comparison": "Hybrid+Rerank vs. BM25 (Raw)",
+      "system_a": "hybrid_rerank",
+      "system_b": "bm25_raw",
+      "metric": "ndcg@10",
+      "mean_a": 0.4282,
+      "mean_b": 0.2246,
+      "delta": 0.2036,
+      "delta_pct": 90.67,
+      "t_stat": 9.2566,
+      "t_pvalue": 3.423e-17,
+      "w_stat": 741.0,
+      "w_pvalue": 4.919e-16,
+      "significance": "***"
+    },
+    {
+      "comparison": "Hybrid+Rerank vs. Multilingual-E5",
+      "system_a": "hybrid_rerank",
+      "system_b": "semantic_e5",
+      "metric": "precision@10",
+      "mean_a": 0.179,
+      "mean_b": 0.1375,
+      "delta": 0.0415,
+      "delta_pct": 30.18,
+      "t_stat": 4.3243,
+      "t_pvalue": 2.418e-05,
+      "w_stat": 430.0,
+      "w_pvalue": 7.447e-06,
+      "significance": "***"
+    },
+    {
+      "comparison": "Hybrid+Rerank vs. Multilingual-E5",
+      "system_a": "hybrid_rerank",
+      "system_b": "semantic_e5",
+      "metric": "recall@10",
+      "mean_a": 0.4606,
+      "mean_b": 0.3789,
+      "delta": 0.0816,
+      "delta_pct": 21.54,
+      "t_stat": 4.2463,
+      "t_pvalue": 3.333e-05,
+      "w_stat": 450.0,
+      "w_pvalue": 1.643e-05,
+      "significance": "***"
+    },
+    {
+      "comparison": "Hybrid+Rerank vs. Multilingual-E5",
+      "system_a": "hybrid_rerank",
+      "system_b": "semantic_e5",
+      "metric": "mrr@10",
+      "mean_a": 0.5207,
+      "mean_b": 0.4224,
+      "delta": 0.0983,
+      "delta_pct": 23.27,
+      "t_stat": 4.0622,
+      "t_pvalue": 6.99e-05,
+      "w_stat": 1031.0,
+      "w_pvalue": 6.808e-05,
+      "significance": "***"
+    },
+    {
+      "comparison": "Hybrid+Rerank vs. Multilingual-E5",
+      "system_a": "hybrid_rerank",
+      "system_b": "semantic_e5",
+      "metric": "ndcg@10",
+      "mean_a": 0.4282,
+      "mean_b": 0.335,
+      "delta": 0.0932,
+      "delta_pct": 27.82,
+      "t_stat": 5.2863,
+      "t_pvalue": 3.268e-07,
+      "w_stat": 1832.5,
+      "w_pvalue": 5.766e-07,
+      "significance": "***"
+    },
+    {
+      "comparison": "Hybrid+Rerank vs. Hybrid RRF",
+      "system_a": "hybrid_rerank",
+      "system_b": "hybrid_rrf",
+      "metric": "precision@10",
+      "mean_a": 0.179,
+      "mean_b": 0.145,
+      "delta": 0.034,
+      "delta_pct": 23.45,
+      "t_stat": 5.8842,
+      "t_pvalue": 1.672e-08,
+      "w_stat": 97.0,
+      "w_pvalue": 2.429e-07,
+      "significance": "***"
+    },
+    {
+      "comparison": "Hybrid+Rerank vs. Hybrid RRF",
+      "system_a": "hybrid_rerank",
+      "system_b": "hybrid_rrf",
+      "metric": "recall@10",
+      "mean_a": 0.4606,
+      "mean_b": 0.4132,
+      "delta": 0.0473,
+      "delta_pct": 11.45,
+      "t_stat": 3.7041,
+      "t_pvalue": 0.0002747,
+      "w_stat": 124.5,
+      "w_pvalue": 1.173e-06,
+      "significance": "***"
+    },
+    {
+      "comparison": "Hybrid+Rerank vs. Hybrid RRF",
+      "system_a": "hybrid_rerank",
+      "system_b": "hybrid_rrf",
+      "metric": "mrr@10",
+      "mean_a": 0.5207,
+      "mean_b": 0.4632,
+      "delta": 0.0575,
+      "delta_pct": 12.41,
+      "t_stat": 2.8803,
+      "t_pvalue": 0.004409,
+      "w_stat": 1090.0,
+      "w_pvalue": 0.00458,
+      "significance": "**"
+    },
+    {
+      "comparison": "Hybrid+Rerank vs. Hybrid RRF",
+      "system_a": "hybrid_rerank",
+      "system_b": "hybrid_rrf",
+      "metric": "ndcg@10",
+      "mean_a": 0.4282,
+      "mean_b": 0.3702,
+      "delta": 0.058,
+      "delta_pct": 15.68,
+      "t_stat": 4.6144,
+      "t_pvalue": 7.055e-06,
+      "w_stat": 1389.0,
+      "w_pvalue": 9.317e-08,
+      "significance": "***"
+    }
+  ],
   "details": {
     "bm25_raw": {
       "label": "BM25 (Raw Baseline)",
@@ -235,7 +671,7 @@
         "mrr@10": 0.2305,
         "ndcg@10": 0.2246
       },
-      "avg_latency_ms": 10.26,
+      "avg_latency_ms": 10.39,
       "by_query_type": {
         "dialect_regional": {
           "precision@10": 0.088,
@@ -271,7 +707,7 @@
         "mrr@10": 0.2632,
         "ndcg@10": 0.2548
       },
-      "avg_latency_ms": 15.48,
+      "avg_latency_ms": 16.17,
       "by_query_type": {
         "dialect_regional": {
           "precision@10": 0.104,
@@ -307,7 +743,7 @@
         "mrr@10": 0.4224,
         "ndcg@10": 0.335
       },
-      "avg_latency_ms": 18.65,
+      "avg_latency_ms": 19.85,
       "by_query_type": {
         "dialect_regional": {
           "precision@10": 0.102,
@@ -343,7 +779,7 @@
         "mrr@10": 0.4632,
         "ndcg@10": 0.3702
       },
-      "avg_latency_ms": 34.14,
+      "avg_latency_ms": 34.97,
       "by_query_type": {
         "dialect_regional": {
           "precision@10": 0.124,
@@ -368,6 +804,42 @@
           "recall@10": 0.3834,
           "mrr@10": 0.461,
           "ndcg@10": 0.3549
+        }
+      }
+    },
+    "hybrid_rerank": {
+      "label": "Hybrid RRF + Reranker",
+      "overall": {
+        "precision@10": 0.179,
+        "recall@10": 0.4606,
+        "mrr@10": 0.5207,
+        "ndcg@10": 0.4282
+      },
+      "avg_latency_ms": 991.52,
+      "by_query_type": {
+        "dialect_regional": {
+          "precision@10": 0.156,
+          "recall@10": 0.4105,
+          "mrr@10": 0.4036,
+          "ndcg@10": 0.3509
+        },
+        "informal_question": {
+          "precision@10": 0.178,
+          "recall@10": 0.4825,
+          "mrr@10": 0.5291,
+          "ndcg@10": 0.4459
+        },
+        "normal_hinglish": {
+          "precision@10": 0.204,
+          "recall@10": 0.5165,
+          "mrr@10": 0.6227,
+          "ndcg@10": 0.5011
+        },
+        "phonetic_typo": {
+          "precision@10": 0.178,
+          "recall@10": 0.4328,
+          "mrr@10": 0.5274,
+          "ndcg@10": 0.4151
         }
       }
     }
