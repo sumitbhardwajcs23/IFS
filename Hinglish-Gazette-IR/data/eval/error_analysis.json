@@ -19,8 +19,8 @@
       "total": 200,
       "zero_hit_count": 71,
       "zero_hit_rate_pct": 35.5,
-      "top1_hit_count": 78,
-      "top1_rate_pct": 39.0,
+      "top1_hit_count": 80,
+      "top1_rate_pct": 40.0,
       "top10_hit_count": 129,
       "top10_rate_pct": 64.5
     },
@@ -28,23 +28,23 @@
       "system_key": "semantic_e5",
       "system": "Multilingual-E5",
       "total": 200,
-      "zero_hit_count": 61,
-      "zero_hit_rate_pct": 30.5,
-      "top1_hit_count": 65,
-      "top1_rate_pct": 32.5,
-      "top10_hit_count": 139,
-      "top10_rate_pct": 69.5
+      "zero_hit_count": 65,
+      "zero_hit_rate_pct": 32.5,
+      "top1_hit_count": 61,
+      "top1_rate_pct": 30.5,
+      "top10_hit_count": 135,
+      "top10_rate_pct": 67.5
     },
     {
       "system_key": "hybrid_rrf",
       "system": "Hybrid RRF",
       "total": 200,
-      "zero_hit_count": 49,
-      "zero_hit_rate_pct": 24.5,
-      "top1_hit_count": 90,
-      "top1_rate_pct": 45.0,
-      "top10_hit_count": 151,
-      "top10_rate_pct": 75.5
+      "zero_hit_count": 53,
+      "zero_hit_rate_pct": 26.5,
+      "top1_hit_count": 89,
+      "top1_rate_pct": 44.5,
+      "top10_hit_count": 147,
+      "top10_rate_pct": 73.5
     }
   ],
   "style_zero_hit_rates": [
@@ -52,39 +52,46 @@
       "query_type": "dialect_regional",
       "bm25_raw_zero_pct": 58.0,
       "bm25_normalized_zero_pct": 52.0,
-      "semantic_e5_zero_pct": 44.0,
-      "hybrid_rrf_zero_pct": 36.0
+      "semantic_e5_zero_pct": 46.0,
+      "hybrid_rrf_zero_pct": 44.0
     },
     {
       "query_type": "informal_question",
       "bm25_raw_zero_pct": 46.0,
-      "bm25_normalized_zero_pct": 30.0,
-      "semantic_e5_zero_pct": 30.0,
-      "hybrid_rrf_zero_pct": 22.0
+      "bm25_normalized_zero_pct": 28.0,
+      "semantic_e5_zero_pct": 32.0,
+      "hybrid_rrf_zero_pct": 20.0
     },
     {
       "query_type": "normal_hinglish",
       "bm25_raw_zero_pct": 52.0,
-      "bm25_normalized_zero_pct": 44.0,
-      "semantic_e5_zero_pct": 24.0,
+      "bm25_normalized_zero_pct": 42.0,
+      "semantic_e5_zero_pct": 26.0,
       "hybrid_rrf_zero_pct": 26.0
     },
     {
       "query_type": "phonetic_typo",
       "bm25_raw_zero_pct": 18.0,
-      "bm25_normalized_zero_pct": 16.0,
-      "semantic_e5_zero_pct": 24.0,
-      "hybrid_rrf_zero_pct": 14.0
+      "bm25_normalized_zero_pct": 20.0,
+      "semantic_e5_zero_pct": 26.0,
+      "hybrid_rrf_zero_pct": 16.0
     }
   ],
-  "hybrid_rescued_from_raw_count": 44,
-  "hybrid_zero_hit_count": 49,
+  "hybrid_rescued_from_raw_count": 39,
+  "hybrid_zero_hit_count": 53,
   "failure_causes": {
-    "formal_statutory_vocabulary_gap": 44,
-    "unmapped_phonetic_spelling": 4,
+    "formal_statutory_vocabulary_gap": 47,
+    "unmapped_phonetic_spelling": 5,
     "oov_regional_dialect": 1
   },
   "sample_rescued_queries": [
+    {
+      "query_id": "Q022",
+      "query": "Fast trak cort mahila apradh civil jaj niyukti",
+      "query_type": "phonetic_typo",
+      "bm25_raw_mrr": 0.0,
+      "hybrid_rrf_mrr": 1.0
+    },
     {
       "query_id": "Q053",
       "query": "Sambhal Chandausi Fatehpur Sharifnagar land rehabilitation notification",
@@ -119,13 +126,6 @@
       "query_type": "normal_hinglish",
       "bm25_raw_mrr": 0.0,
       "hybrid_rrf_mrr": 1.0
-    },
-    {
-      "query_id": "Q081",
-      "query": "Zila Panchayat pashu mela aur pashu bazar inspection rules",
-      "query_type": "normal_hinglish",
-      "bm25_raw_mrr": 0.0,
-      "hybrid_rrf_mrr": 1.0
     }
   ],
   "sample_failed_queries": [
@@ -139,7 +139,7 @@
       "query_id": "Q002",
       "query": "Ayurvedik chikitsa adhikari niyukti praman patra asatya",
       "query_type": "phonetic_typo",
-      "failure_cause": "formal_statutory_vocabulary_gap"
+      "failure_cause": "unmapped_phonetic_spelling"
     },
     {
       "query_id": "Q003",
@@ -160,9 +160,9 @@
       "failure_cause": "formal_statutory_vocabulary_gap"
     },
     {
-      "query_id": "Q008",
-      "query": "Kya probation time mein ayurved doctor transfer le sakte hain?",
-      "query_type": "informal_question",
+      "query_id": "Q007",
+      "query": "Naye bharti doctor ka badli tabadla kab tak nahi hoga",
+      "query_type": "dialect_regional",
       "failure_cause": "formal_statutory_vocabulary_gap"
     }
   ]

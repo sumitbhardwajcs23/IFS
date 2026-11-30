@@ -35,9 +35,9 @@ EVAL_SIGNIFICANCE_CSV_PATH = EVAL_DIR / "significance_tests.csv"
 EVAL_LATEX_PATH = EVAL_DIR / "paper_tables.tex"
 EVAL_CHARTS_DIR = EVAL_DIR / "charts"
 
-# Phase 9: Multilingual Cross-Encoder Reranker
+# Phase 9 & 10C: Multilingual Cross-Encoder Reranker
 RERANKER_MODEL_NAME = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
-RERANK_CANDIDATE_K = 15
+RERANK_CANDIDATE_K = 12
 
 # Dataset planning targets from project spec (100 PDFs total)
 CATEGORY_TARGETS = {

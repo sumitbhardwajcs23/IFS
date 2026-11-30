@@ -23,7 +23,7 @@ class CrossEncoderReranker:
         if self._model is None:
             from sentence_transformers import CrossEncoder
 
-            self._model = CrossEncoder(self.model_name, max_length=256)
+            self._model = CrossEncoder(self.model_name, max_length=160)
         return self._model
 
     def rerank(
@@ -38,14 +38,21 @@ class CrossEncoderReranker:
         if not candidates or top_k <= 0:
             return []
 
+        short_query = (query or "").strip()[:180]
         pairs = [
             (
-                query,
-                f"{c.get('heading', '')} | {c.get('ministry', '')} | {c.get('text', '')[:650]}",
+                short_query,
+                f"{c.get('heading', '')[:80]} | {c.get('ministry', '')[:60]} | {c.get('text', '')[:420]}",
             )
             for c in candidates
         ]
-        raw_scores = self.model.predict(pairs, batch_size=32, show_progress_bar=False)
+        try:
+            import torch
+
+            with torch.inference_mode():
+                raw_scores = self.model.predict(pairs, batch_size=32, show_progress_bar=False)
+        except ImportError:
+            raw_scores = self.model.predict(pairs, batch_size=32, show_progress_bar=False)
         scores = [float(s) for s in raw_scores]
 
         scored_items: list[dict[str, Any]] = []

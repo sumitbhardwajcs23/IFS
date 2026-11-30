@@ -1,25 +1,25 @@
 comparison,system_a,system_b,metric,mean_a,mean_b,delta,delta_pct,t_stat,t_pvalue,w_stat,w_pvalue,significance
-Hybrid RRF vs. BM25 (Raw),hybrid_rrf,bm25_raw,precision@10,0.199,0.167,0.032,19.16,2.2355,0.0265,1488.0,0.004766,*
-Hybrid RRF vs. BM25 (Raw),hybrid_rrf,bm25_raw,recall@10,0.4961,0.4121,0.0841,20.4,3.4478,0.0006897,1393.0,0.001522,***
-Hybrid RRF vs. BM25 (Raw),hybrid_rrf,bm25_raw,mrr@10,0.5461,0.3887,0.1574,40.49,5.4914,1.208e-07,1241.0,4.704e-07,***
-Hybrid RRF vs. BM25 (Raw),hybrid_rrf,bm25_raw,ndcg@10,0.4616,0.3645,0.0971,26.65,4.1805,4.355e-05,2836.5,4.892e-05,***
-Hybrid RRF vs. BM25 (Normalized),hybrid_rrf,bm25_normalized,precision@10,0.199,0.195,0.004,2.05,0.4053,0.6857,1754.0,0.6143,ns
-Hybrid RRF vs. BM25 (Normalized),hybrid_rrf,bm25_normalized,recall@10,0.4961,0.476,0.0201,4.22,1.1725,0.2424,1694.5,0.4477,ns
-Hybrid RRF vs. BM25 (Normalized),hybrid_rrf,bm25_normalized,mrr@10,0.5461,0.4691,0.0771,16.43,3.4799,0.0006163,1286.5,0.001382,***
-Hybrid RRF vs. BM25 (Normalized),hybrid_rrf,bm25_normalized,ndcg@10,0.4616,0.4331,0.0285,6.58,1.8493,0.0659,3723.5,0.1306,ns
-Hybrid RRF vs. Multilingual-E5,hybrid_rrf,semantic_e5,precision@10,0.199,0.1625,0.0365,22.46,4.1334,5.266e-05,819.0,3.091e-06,***
-Hybrid RRF vs. Multilingual-E5,hybrid_rrf,semantic_e5,recall@10,0.4961,0.4021,0.094,23.38,5.3741,2.141e-07,688.5,2.058e-07,***
-Hybrid RRF vs. Multilingual-E5,hybrid_rrf,semantic_e5,mrr@10,0.5461,0.4341,0.112,25.8,4.4521,1.415e-05,1313.5,1.862e-05,***
-Hybrid RRF vs. Multilingual-E5,hybrid_rrf,semantic_e5,ndcg@10,0.4616,0.3564,0.1052,29.51,6.0983,5.481e-09,2071.5,7.066e-09,***
-Hybrid+Rerank vs. BM25 (Raw),hybrid_rerank,bm25_raw,precision@10,0.23,0.167,0.063,37.72,4.3928,1.817e-05,1268.0,6.634e-07,***
-Hybrid+Rerank vs. BM25 (Raw),hybrid_rerank,bm25_raw,recall@10,0.5181,0.4121,0.1061,25.74,4.4156,1.651e-05,1429.0,9.023e-06,***
-Hybrid+Rerank vs. BM25 (Raw),hybrid_rerank,bm25_raw,mrr@10,0.5331,0.3887,0.1444,37.14,4.6691,5.555e-06,2045.0,1.985e-05,***
-Hybrid+Rerank vs. BM25 (Raw),hybrid_rerank,bm25_raw,ndcg@10,0.4746,0.3645,0.1101,30.21,4.6489,6.069e-06,3303.0,2.331e-05,***
-Hybrid+Rerank vs. Multilingual-E5,hybrid_rerank,semantic_e5,precision@10,0.23,0.1625,0.0675,41.54,6.891,7.136e-11,553.0,7.351e-11,***
-Hybrid+Rerank vs. Multilingual-E5,hybrid_rerank,semantic_e5,recall@10,0.5181,0.4021,0.116,28.85,5.5092,1.106e-07,773.0,1.244e-08,***
-Hybrid+Rerank vs. Multilingual-E5,hybrid_rerank,semantic_e5,mrr@10,0.5331,0.4341,0.099,22.81,3.7159,0.0002631,1499.5,0.0002615,***
-Hybrid+Rerank vs. Multilingual-E5,hybrid_rerank,semantic_e5,ndcg@10,0.4746,0.3564,0.1182,33.15,6.0957,5.557e-09,2274.0,6.969e-09,***
-Hybrid+Rerank vs. Hybrid RRF,hybrid_rerank,hybrid_rrf,precision@10,0.23,0.199,0.031,15.58,5.2123,4.65e-07,393.0,2.649e-06,***
-Hybrid+Rerank vs. Hybrid RRF,hybrid_rerank,hybrid_rrf,recall@10,0.5181,0.4961,0.022,4.43,1.526,0.1286,604.0,0.0008212,ns
-Hybrid+Rerank vs. Hybrid RRF,hybrid_rerank,hybrid_rrf,mrr@10,0.5331,0.5461,-0.013,-2.38,-0.6035,0.5469,1902.0,0.6802,ns
-Hybrid+Rerank vs. Hybrid RRF,hybrid_rerank,hybrid_rrf,ndcg@10,0.4746,0.4616,0.013,2.81,0.9501,0.3432,3762.0,0.02039,ns
+Hybrid RRF vs. BM25 (Raw),hybrid_rrf,bm25_raw,precision@10,0.1975,0.167,0.0305,18.26,2.089,0.03798,1358.5,0.0123,*
+Hybrid RRF vs. BM25 (Raw),hybrid_rrf,bm25_raw,recall@10,0.4915,0.4121,0.0794,19.27,3.2641,0.001293,1233.0,0.002523,**
+Hybrid RRF vs. BM25 (Raw),hybrid_rrf,bm25_raw,mrr@10,0.5385,0.3887,0.1498,38.53,5.0927,8.163e-07,1173.5,1.923e-06,***
+Hybrid RRF vs. BM25 (Raw),hybrid_rrf,bm25_raw,ndcg@10,0.4529,0.3645,0.0885,24.28,3.6441,0.0003424,3118.5,0.0008254,***
+Hybrid RRF vs. BM25 (Normalized),hybrid_rrf,bm25_normalized,precision@10,0.1975,0.195,0.0025,1.28,0.2562,0.798,1478.0,0.9047,ns
+Hybrid RRF vs. BM25 (Normalized),hybrid_rrf,bm25_normalized,recall@10,0.4915,0.4775,0.014,2.92,0.859,0.3914,1397.0,0.5948,ns
+Hybrid RRF vs. BM25 (Normalized),hybrid_rrf,bm25_normalized,mrr@10,0.5385,0.4766,0.0619,12.98,2.9057,0.004079,1069.0,0.008116,**
+Hybrid RRF vs. BM25 (Normalized),hybrid_rrf,bm25_normalized,ndcg@10,0.4529,0.4359,0.017,3.9,1.0909,0.2766,4123.5,0.7555,ns
+Hybrid RRF vs. Multilingual-E5,hybrid_rrf,semantic_e5,precision@10,0.1975,0.157,0.0405,25.8,4.46,1.369e-05,935.5,4e-06,***
+Hybrid RRF vs. Multilingual-E5,hybrid_rrf,semantic_e5,recall@10,0.4915,0.3823,0.1092,28.57,5.5586,8.67e-08,750.0,1.036e-07,***
+Hybrid RRF vs. Multilingual-E5,hybrid_rrf,semantic_e5,mrr@10,0.5385,0.4137,0.1248,30.17,4.8951,2.027e-06,1268.5,2.086e-06,***
+Hybrid RRF vs. Multilingual-E5,hybrid_rrf,semantic_e5,ndcg@10,0.4529,0.3357,0.1172,34.93,6.6669,2.515e-10,1950.5,3.228e-10,***
+Hybrid+Rerank vs. BM25 (Raw),hybrid_rerank,bm25_raw,precision@10,0.22,0.167,0.053,31.74,3.6617,0.0003211,1150.5,9.425e-06,***
+Hybrid+Rerank vs. BM25 (Raw),hybrid_rerank,bm25_raw,recall@10,0.5141,0.4121,0.1021,24.77,4.3977,1.78e-05,1179.5,1.621e-05,***
+Hybrid+Rerank vs. BM25 (Raw),hybrid_rerank,bm25_raw,mrr@10,0.5469,0.3887,0.1582,40.7,5.1937,5.079e-07,1763.5,1.544e-06,***
+Hybrid+Rerank vs. BM25 (Raw),hybrid_rerank,bm25_raw,ndcg@10,0.4663,0.3645,0.1018,27.93,4.3758,1.952e-05,3548.0,7.267e-05,***
+Hybrid+Rerank vs. Multilingual-E5,hybrid_rerank,semantic_e5,precision@10,0.22,0.157,0.063,40.13,6.4086,1.041e-09,558.5,5.197e-09,***
+Hybrid+Rerank vs. Multilingual-E5,hybrid_rerank,semantic_e5,recall@10,0.5141,0.3823,0.1319,34.49,6.6709,2.46e-10,461.0,4.493e-10,***
+Hybrid+Rerank vs. Multilingual-E5,hybrid_rerank,semantic_e5,mrr@10,0.5469,0.4137,0.1332,32.21,4.8272,2.754e-06,1421.5,4.945e-06,***
+Hybrid+Rerank vs. Multilingual-E5,hybrid_rerank,semantic_e5,ndcg@10,0.4663,0.3357,0.1306,38.9,6.7452,1.624e-10,2042.0,1.067e-09,***
+Hybrid+Rerank vs. Hybrid RRF,hybrid_rerank,hybrid_rrf,precision@10,0.22,0.1975,0.0225,11.39,3.5838,0.0004258,591.5,0.0001199,***
+Hybrid+Rerank vs. Hybrid RRF,hybrid_rerank,hybrid_rrf,recall@10,0.5141,0.4915,0.0226,4.61,1.7636,0.07933,742.0,0.003333,ns
+Hybrid+Rerank vs. Hybrid RRF,hybrid_rerank,hybrid_rrf,mrr@10,0.5469,0.5385,0.0084,1.56,0.3463,0.7295,2097.5,0.7354,ns
+Hybrid+Rerank vs. Hybrid RRF,hybrid_rerank,hybrid_rrf,ndcg@10,0.4663,0.4529,0.0133,2.94,0.9312,0.3529,4405.0,0.1041,ns
