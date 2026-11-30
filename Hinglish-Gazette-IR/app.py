@@ -25,6 +25,12 @@ from src.phase4_bm25 import BM25Retriever
 from src.phase5_semantic import SemanticRetriever
 from src.phase6_hybrid import HybridRetriever
 from src.phase9_reranker import CrossEncoderReranker
+from src.phase9c_ux import (
+    extract_best_snippet,
+    extract_highlight_terms,
+    highlight_clause_html,
+    render_pdf_page_png,
+)
 from src.storage import read_jsonl
 
 API_URL = os.environ.get("GAZETTE_API_URL", "http://127.0.0.1:8000")
@@ -116,14 +122,33 @@ def _run_compare(
     return retriever.compare(query=query, top_k=top_k, category=category)
 
 
-def _render_result_card(item: dict[str, Any], show_scores: bool = True) -> None:
+@st.cache_data(show_spinner=False, max_entries=64)
+def _cached_page_preview(doc_id: str, page_number: int, prefer_api: bool) -> bytes | None:
+    if prefer_api:
+        try:
+            resp = httpx.get(f"{API_URL}/documents/{doc_id}/pages/{page_number}.png", timeout=10.0)
+            if resp.status_code == 200:
+                return resp.content
+        except Exception:
+            pass
+    return render_pdf_page_png(doc_id=doc_id, page_number=page_number)
+
+
+def _render_result_card(
+    item: dict[str, Any],
+    highlight_terms: list[str] | None = None,
+    prefer_api: bool = False,
+    show_scores: bool = True,
+) -> None:
     rank = item.get("rank", "-")
     heading = item.get("heading") or item.get("title") or "Gazette Clause"
     title = item.get("title") or item.get("doc_id")
     category = item.get("category", "Unknown")
     ministry = item.get("ministry", "")
     notif_no = item.get("notification_no", "")
-    pages = f"p. {item.get('page_start')}–{item.get('page_end')}"
+    page_start = int(item.get("page_start") or 1)
+    page_end = int(item.get("page_end") or page_start)
+    pages = f"p. {page_start}–{page_end}"
 
     with st.container(border=True):
         st.markdown(f"**#{rank} — {heading[:140]}**")
@@ -145,7 +170,24 @@ def _render_result_card(item: dict[str, Any], show_scores: bool = True) -> None:
             if has_rerank:
                 cols[3].metric("Cross-Encoder", f"#{item['rerank_rank']} ({item['rerank_score']:.2f})")
 
-        st.write(item.get("text", ""))
+        raw_text = item.get("text", "")
+        terms = highlight_terms or []
+        snippet = extract_best_snippet(raw_text, terms)
+        st.markdown(highlight_clause_html(snippet, terms), unsafe_allow_html=True)
+
+        if len(raw_text) > len(snippet) + 20:
+            with st.expander("Full Clause Text"):
+                st.markdown(highlight_clause_html(raw_text, terms), unsafe_allow_html=True)
+
+        if st.checkbox(
+            f"Preview Original Gazette PDF (p. {page_start})",
+            key=f"pdf_prev_{item.get('chunk_id', rank)}_{rank}",
+        ):
+            png_bytes = _cached_page_preview(item["doc_id"], page_start, prefer_api=prefer_api)
+            if png_bytes:
+                st.image(png_bytes, caption=f"{item['doc_id']}.pdf — Page {page_start}", use_container_width=True)
+            else:
+                st.info("Original PDF page image unavailable.")
 
 
 def main() -> None:
@@ -230,6 +272,7 @@ def main() -> None:
                         st.write("- No phonetic/dialect rewrites triggered; using raw tokens.")
 
                 results = payload.get("results", [])
+                hl_terms = extract_highlight_terms(norm)
                 st.subheader(
                     f"Top {len(results)} Relevant Gazette Clauses "
                     f"({payload.get('elapsed_ms', 0)} ms via {source_label})"
@@ -237,7 +280,7 @@ def main() -> None:
                 if not results:
                     st.info("No matching Gazette clauses found. Try removing the category filter or broadening your query.")
                 for item in results:
-                    _render_result_card(item)
+                    _render_result_card(item, highlight_terms=hl_terms, prefer_api=api_up)
 
     with tab_compare:
         cmp_query = st.text_input(

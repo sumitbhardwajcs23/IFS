@@ -7,14 +7,16 @@ from functools import lru_cache
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
-from src.config import DOCUMENTS_JSONL_PATH, EMBEDDING_MODEL_NAME
+from src.config import DOCUMENTS_JSONL_PATH, EMBEDDING_MODEL_NAME, RAW_PDF_DIR
 from src.phase3_normalizer import HinglishNormalizer
 from src.phase4_bm25 import BM25Retriever
 from src.phase5_semantic import SemanticRetriever
 from src.phase6_hybrid import HybridRetriever
 from src.phase9_reranker import CrossEncoderReranker
+from src.phase9c_ux import render_pdf_page_png
 from src.storage import read_jsonl
 
 
@@ -101,6 +103,13 @@ def create_app(retriever: HybridRetriever | None = None) -> FastAPI:
     def list_documents() -> dict[str, Any]:
         docs = get_documents_catalog()
         return {"count": len(docs), "documents": docs}
+
+    @application.get("/documents/{doc_id}/pages/{page_number}.png")
+    def get_document_page_png(doc_id: str, page_number: int) -> Response:
+        png_bytes = render_pdf_page_png(doc_id=doc_id, page_number=page_number, raw_dir=RAW_PDF_DIR)
+        if png_bytes is None:
+            raise HTTPException(status_code=404, detail="PDF document or page not found.")
+        return Response(content=png_bytes, media_type="image/png")
 
     @application.post("/normalize")
     def normalize_query(payload: SearchRequest) -> dict[str, Any]:

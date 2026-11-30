@@ -16,7 +16,20 @@ Phonetic and Dialect-Aware Hybrid Information Retrieval System for Code-Mixed (H
 - `app.py` — Streamlit search, comparison & benchmark UI.
 - `tests/` — Automated tests (`test_phase1.py`, `test_phases_2_to_7.py`, `test_phase8.py`).
 
-## Quickstart (Phases 1–8)
+## Quickstart (Phases 1–9)
+
+```powershell
+# One-click launch (FastAPI + Streamlit)
+.\start.ps1
+
+# Or Streamlit standalone (offline-friendly)
+.\start.ps1 -UiOnly -Offline
+
+# Docker Compose (API :8000 + UI :8501)
+docker compose up --build
+```
+
+Manual steps:
 
 ```powershell
 # Activate virtual environment
@@ -32,8 +45,8 @@ python scripts/build_indices.py
 uvicorn src.api:app --host 127.0.0.1 --port 8000
 streamlit run app.py
 
-# 4. Phase 8: Build 200 Hinglish queries & run IR benchmark (P@10, R@10, MRR@10, nDCG@10)
-python scripts/run_phase8_eval.py
+# 4. Phase 8-9A: Run 200-query benchmark, significance tests, LaTeX tables & charts
+python scripts/run_phase9_research.py
 
 # 5. Run all automated tests
 pytest

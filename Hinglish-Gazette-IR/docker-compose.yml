@@ -1,0 +1,43 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hinglish-gazette-api
+    command: uvicorn src.api:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - hf_cache:/root/.cache/huggingface
+    environment:
+      - KMP_DUPLICATE_LIB_OK=TRUE
+      - HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-0}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  ui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hinglish-gazette-ui
+    command: streamlit run app.py --server.address 0.0.0.0 --server.port 8501 --server.headless true
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+      - hf_cache:/root/.cache/huggingface
+    environment:
+      - GAZETTE_API_URL=http://api:8000
+      - KMP_DUPLICATE_LIB_OK=TRUE
+      - HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-0}
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  hf_cache:
