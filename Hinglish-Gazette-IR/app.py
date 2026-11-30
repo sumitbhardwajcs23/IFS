@@ -1,16 +1,25 @@
-"""Phase 7: Streamlit UI for Hinglish Government Gazette Search & Ablation Comparison."""
+"""Phase 7 & 9C: Polished Streamlit UI for Hinglish Government Gazette Search & Research Demo."""
 
 from __future__ import annotations
 
+import html
+import json
 import os
+from pathlib import Path
+import sys
 from typing import Any
 
 import httpx
 import pandas as pd
 import streamlit as st
 
+PROJECT_ROOT = Path(__file__).resolve().parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 from src.config import (
     CATEGORY_TARGETS,
+    CHUNKS_JSONL_PATH,
     DOCUMENTS_JSONL_PATH,
     EVAL_CATEGORY_CSV_PATH,
     EVAL_CHARTS_DIR,
@@ -36,13 +45,118 @@ from src.storage import read_jsonl
 API_URL = os.environ.get("GAZETTE_API_URL", "http://127.0.0.1:8000")
 
 SAMPLE_QUERIES = [
-    "Sarkari karmchari ki padonnati aur vetan matrix ke niyam",
-    "Jameen adhigrahan aur bhumi rajaswa notification",
-    "Mahila kalyan vibhag bharti aur chayan aadesh",
-    "Judge sahab ki adalat posting transfer order",
-    "Chikitsalaya ayurved doctor bharti vigyapti",
-    "Nagar nigam gram panchayat safai aur jal niyam",
+    ("Promotion & Pay Matrix", "Sarkari karmchari ki padonnati aur vetan matrix ke niyam"),
+    ("Land Acquisition (Dialect)", "Jameen adhigrahan aur bhumi rajaswa notification"),
+    ("Probation & Transfer (Typo)", "Pariviksha avadhi me chikitsak sthanantaran anumanya"),
+    ("Rampur Scheme (Phonetic)", "Rampur Vyomkesh residenshal skim land akuisition"),
+    ("Mahila Kalyan Bharti", "Mahila kalyan vibhag bharti aur chayan aadesh"),
+    ("House Map Fee (Question)", "Ghar ka naksha pass na hone par jama paisa kitna wapas milega"),
 ]
+
+
+def _inject_custom_css() -> None:
+    st.markdown(
+        """
+        <style>
+        .block-container {
+            padding-top: 1.4rem;
+            padding-bottom: 2.5rem;
+        }
+        .hero-banner {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 62%, #0f766e 100%);
+            color: #ffffff;
+            padding: 1.4rem 1.75rem;
+            border-radius: 14px;
+            margin-bottom: 1.1rem;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+        }
+        .hero-kicker {
+            font-size: 0.78rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #93c5fd;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+        }
+        .hero-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin: 0 0 0.35rem 0;
+            line-height: 1.2;
+        }
+        .hero-sub {
+            font-size: 0.94rem;
+            color: #e2e8f0;
+            margin: 0 0 0.85rem 0;
+        }
+        .hero-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+        .hero-pill {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            color: #f8fafc;
+            padding: 0.22rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 500;
+        }
+        .norm-chip {
+            display: inline-block;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e3a8a;
+            padding: 0.2rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            margin: 0.18rem 0.25rem 0.18rem 0;
+        }
+        .norm-chip-rev {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #065f46;
+        }
+        .norm-chip-ph {
+            background: #fefce8;
+            border-color: #fde047;
+            color: #854d0e;
+        }
+        .meta-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            margin: 0.25rem 0 0.6rem 0;
+        }
+        .meta-badge {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            padding: 0.15rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.76rem;
+            font-weight: 500;
+        }
+        .meta-badge-cat {
+            background: #dbeafe;
+            border-color: #93c5fd;
+            color: #1e40af;
+        }
+        .snippet-box {
+            background: #f8fafc;
+            border-left: 4px solid #2563eb;
+            padding: 0.7rem 0.9rem;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.93rem;
+            line-height: 1.55;
+            color: #0f172a;
+            margin: 0.45rem 0 0.6rem 0;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 @st.cache_resource(show_spinner="Loading BM25 + Multilingual-E5 + FAISS indices...")
@@ -51,6 +165,14 @@ def load_local_retriever() -> HybridRetriever:
     semantic = SemanticRetriever.load()
     reranker = CrossEncoderReranker()
     return HybridRetriever(bm25_retriever=bm25, semantic_retriever=semantic, reranker=reranker)
+
+
+@st.cache_data(show_spinner=False)
+def _corpus_stats() -> dict[str, int]:
+    docs = len(read_jsonl(DOCUMENTS_JSONL_PATH)) if DOCUMENTS_JSONL_PATH.exists() else 0
+    chunks = sum(1 for _ in CHUNKS_JSONL_PATH.open("r", encoding="utf-8")) if CHUNKS_JSONL_PATH.exists() else 0
+    pages = sum(d.get("page_count", 0) for d in read_jsonl(DOCUMENTS_JSONL_PATH)) if DOCUMENTS_JSONL_PATH.exists() else 0
+    return {"docs": docs, "pages": pages, "chunks": chunks}
 
 
 def _api_is_available() -> bool:
@@ -105,8 +227,9 @@ def _run_compare(
     top_k: int,
     category: str | None,
     prefer_api: bool,
+    include_rerank: bool = False,
 ) -> dict[str, Any]:
-    if prefer_api:
+    if prefer_api and not include_rerank:
         try:
             resp = httpx.post(
                 f"{API_URL}/compare",
@@ -119,7 +242,16 @@ def _run_compare(
             pass
 
     retriever = load_local_retriever()
-    return retriever.compare(query=query, top_k=top_k, category=category)
+    if include_rerank:
+        return retriever.compare(query=query, top_k=top_k, category=category)
+    return {
+        "query": query,
+        "normalization": retriever.normalizer.normalize(query).to_dict(),
+        "bm25_raw": retriever.search(query, top_k=top_k, mode="bm25", use_normalization=False, category=category)["results"],
+        "bm25_normalized": retriever.search(query, top_k=top_k, mode="bm25", use_normalization=True, category=category)["results"],
+        "semantic": retriever.search(query, top_k=top_k, mode="semantic", use_normalization=True, category=category)["results"],
+        "hybrid_rrf": retriever.search(query, top_k=top_k, mode="hybrid", use_normalization=True, category=category)["results"],
+    }
 
 
 @st.cache_data(show_spinner=False, max_entries=64)
@@ -132,6 +264,28 @@ def _cached_page_preview(doc_id: str, page_number: int, prefer_api: bool) -> byt
         except Exception:
             pass
     return render_pdf_page_png(doc_id=doc_id, page_number=page_number)
+
+
+def _render_normalization_panel(norm: dict[str, Any], query: str) -> None:
+    explanations = norm.get("explanation") or []
+    chips_html: list[str] = []
+    for step in explanations:
+        if step.startswith("Reverse transliteration"):
+            cls = "norm-chip norm-chip-rev"
+        elif step.startswith("Phonetic/spelling"):
+            cls = "norm-chip norm-chip-ph"
+        else:
+            cls = "norm-chip"
+        chips_html.append(f"<span class='{cls}'>{html.escape(step)}</span>")
+
+    with st.expander("Query Normalization & Cross-Script Explainability", expanded=True):
+        if chips_html:
+            st.markdown("".join(chips_html), unsafe_allow_html=True)
+        else:
+            st.caption("No phonetic/dialect rewrites triggered; using direct lexical + semantic tokens.")
+        c1, c2 = st.columns(2)
+        c1.markdown(f"**BM25 Tokens:** `{' '.join(norm.get('bm25_tokens', [])[:20])}`")
+        c2.markdown(f"**Semantic E5 Query:** `{norm.get('semantic_query', query)}`")
 
 
 def _render_result_card(
@@ -148,16 +302,21 @@ def _render_result_card(
     notif_no = item.get("notification_no", "")
     page_start = int(item.get("page_start") or 1)
     page_end = int(item.get("page_end") or page_start)
-    pages = f"p. {page_start}–{page_end}"
+    pages = f"p. {page_start}" if page_start == page_end else f"p. {page_start}–{page_end}"
 
     with st.container(border=True):
-        st.markdown(f"**#{rank} — {heading[:140]}**")
-        meta_parts = [f"**Source:** {title}", f"**Category:** {category}", f"**Pages:** {pages}"]
+        st.markdown(f"#### #{rank} &middot; {html.escape(heading[:140])}")
+
+        badges = [
+            f"<span class='meta-badge meta-badge-cat'>{html.escape(category)}</span>",
+            f"<span class='meta-badge'>{html.escape(str(title))}</span>",
+            f"<span class='meta-badge'>{html.escape(pages)}</span>",
+        ]
         if ministry:
-            meta_parts.append(f"**Dept:** {ministry}")
+            badges.append(f"<span class='meta-badge'>{html.escape(ministry)}</span>")
         if notif_no:
-            meta_parts.append(f"**Ref:** `{notif_no}`")
-        st.caption(" | ".join(meta_parts))
+            badges.append(f"<span class='meta-badge'>Ref: {html.escape(notif_no)}</span>")
+        st.markdown(f"<div class='meta-badges'>{''.join(badges)}</div>", unsafe_allow_html=True)
 
         if show_scores:
             has_rerank = item.get("rerank_score") is not None
@@ -173,16 +332,23 @@ def _render_result_card(
         raw_text = item.get("text", "")
         terms = highlight_terms or []
         snippet = extract_best_snippet(raw_text, terms)
-        st.markdown(highlight_clause_html(snippet, terms), unsafe_allow_html=True)
+        st.markdown(
+            f"<div class='snippet-box'>{highlight_clause_html(snippet, terms)}</div>",
+            unsafe_allow_html=True,
+        )
 
-        if len(raw_text) > len(snippet) + 20:
-            with st.expander("Full Clause Text"):
-                st.markdown(highlight_clause_html(raw_text, terms), unsafe_allow_html=True)
+        col_a, col_b = st.columns([1, 1])
+        with col_a:
+            if len(raw_text) > len(snippet) + 20:
+                with st.expander("View Full Clause Text"):
+                    st.markdown(highlight_clause_html(raw_text, terms), unsafe_allow_html=True)
+        with col_b:
+            show_pdf = st.checkbox(
+                f"Preview Original Gazette PDF (p. {page_start})",
+                key=f"pdf_prev_{item.get('chunk_id', rank)}_{rank}",
+            )
 
-        if st.checkbox(
-            f"Preview Original Gazette PDF (p. {page_start})",
-            key=f"pdf_prev_{item.get('chunk_id', rank)}_{rank}",
-        ):
+        if show_pdf:
             png_bytes = _cached_page_preview(item["doc_id"], page_start, prefer_api=prefer_api)
             if png_bytes:
                 st.image(png_bytes, caption=f"{item['doc_id']}.pdf — Page {page_start}", use_container_width=True)
@@ -192,150 +358,194 @@ def _render_result_card(
 
 def main() -> None:
     st.set_page_config(
-        page_title="Hinglish Gazette Search (IR)",
+        page_title="Hinglish-Gazette-IR | AI Search Demo",
         page_icon="📜",
         layout="wide",
     )
-
-    st.title("Hinglish-Gazette-IR")
-    st.caption(
-        "Phonetic & Dialect-Aware Hybrid Information Retrieval (BM25 + Multilingual-E5 + RRF) "
-        "over Formal Government Gazettes"
-    )
+    _inject_custom_css()
 
     api_up = _api_is_available()
+    stats = _corpus_stats()
+    engine_label = f"FastAPI Connected ({API_URL})" if api_up else "Direct Local Engine"
+
+    st.markdown(
+        f"""
+        <div class="hero-banner">
+          <div class="hero-kicker">Phonetic &amp; Dialect-Aware Hybrid Information Retrieval</div>
+          <div class="hero-title">Hinglish-Gazette-IR</div>
+          <p class="hero-sub">
+            Search formal bilingual Government Gazettes using Hinglish, regional dialects, typos, or Hindi/English queries.
+          </p>
+          <div class="hero-pills">
+            <span class="hero-pill">{stats['docs']} UP Gazettes</span>
+            <span class="hero-pill">{stats['pages']:,} Pages (Kruti Dev + English)</span>
+            <span class="hero-pill">{stats['chunks']:,} Clause Chunks</span>
+            <span class="hero-pill">BM25 + Multilingual-E5 + RRF + Cross-Encoder</span>
+            <span class="hero-pill">{html.escape(engine_label)}</span>
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     with st.sidebar:
-        st.header("Retrieval Settings")
+        st.header("Search Configuration")
         mode = st.selectbox(
-            "Retrieval Mode",
+            "Retrieval Pipeline",
             options=["hybrid", "hybrid_rerank", "bm25", "semantic"],
             format_func=lambda m: {
-                "hybrid": "Hybrid RRF (BM25 + Multilingual-E5)",
-                "hybrid_rerank": "Hybrid RRF + Multilingual Reranker",
+                "hybrid": "Hybrid RRF (Fast ~46 ms)",
+                "hybrid_rerank": "Hybrid RRF + Reranker (Highest Accuracy)",
                 "bm25": "BM25 Keyword Only",
-                "semantic": "Semantic (Multilingual-E5) Only",
+                "semantic": "Multilingual-E5 Semantic Only",
             }[m],
         )
-        use_norm = st.checkbox("Enable Phonetic & Dialect Normalization", value=True)
+        use_norm = st.checkbox("Phonetic, Dialect & Reverse Transliteration", value=True)
         categories = ["All"] + list(CATEGORY_TARGETS.keys())
-        selected_cat = st.selectbox("Category Filter", options=categories)
+        selected_cat = st.selectbox("Gazette Category Filter", options=categories)
         category_filter = None if selected_cat == "All" else selected_cat
-        top_k = st.slider("Top-K Results", min_value=3, max_value=20, value=8)
+        top_k = st.slider("Top-K Results", min_value=3, max_value=20, value=6)
 
         st.divider()
-        st.markdown(f"**Backend:** {'FastAPI (`' + API_URL + '`)' if api_up else 'Direct Local Index'}")
+        st.subheader("200-Query Benchmark")
+        st.metric("Hybrid RRF MRR@10", "0.5879", "+40.7% vs Raw BM25")
+        st.metric("Reranked nDCG@10", "0.5124", "+31.6% vs Raw BM25")
+        st.caption(f"Mode: {'FastAPI REST' if api_up else 'Embedded Python'}")
 
     tab_search, tab_compare, tab_eval, tab_corpus = st.tabs(
         [
             "Search Gazettes",
-            "Compare BM25 vs Semantic vs Hybrid",
-            "Evaluation Benchmark (200 Queries)",
-            "Dataset & Corpus",
+            "Model Comparison",
+            "Benchmark & Research (200 Queries)",
+            "Corpus & Manifest",
         ]
     )
 
     with tab_search:
-        st.write("**Try an example Hinglish / dialect query:**")
+        st.markdown("**Quick Demo Queries (click to test Hinglish, typos, dialect & questions):**")
         ex_cols = st.columns(3)
         if "search_query" not in st.session_state:
-            st.session_state["search_query"] = SAMPLE_QUERIES[0]
-        for idx, sample in enumerate(SAMPLE_QUERIES):
-            if ex_cols[idx % 3].button(sample, key=f"sample_{idx}", use_container_width=True):
-                st.session_state["search_query"] = sample
+            st.session_state["search_query"] = SAMPLE_QUERIES[0][1]
+        for idx, (chip_label, sample_q) in enumerate(SAMPLE_QUERIES):
+            if ex_cols[idx % 3].button(chip_label, key=f"sample_{idx}", help=sample_q, use_container_width=True):
+                st.session_state["search_query"] = sample_q
 
-        query = st.text_input(
-            "Enter your query (Hindi, Hinglish, spelling variants, or English):",
-            key="search_query",
-        )
+        s_col1, s_col2 = st.columns([5, 1])
+        with s_col1:
+            query = st.text_input(
+                "Ask in Hinglish, Hindi, English, or regional dialect:",
+                key="search_query",
+                placeholder="e.g., Sarkari karmchari ki padonnati aur vetan matrix ke niyam",
+            )
+        with s_col2:
+            st.write("")
+            st.write("")
+            search_clicked = st.button("Search", type="primary", use_container_width=True)
 
-        if st.button("Search Gazette Clauses", type="primary") or query:
+        if search_clicked or query:
             if query.strip():
-                payload, source_label = _run_search(
-                    query=query.strip(),
-                    top_k=top_k,
-                    mode=mode,
-                    use_normalization=use_norm,
-                    category=category_filter,
-                    prefer_api=api_up,
-                )
+                with st.spinner("Retrieving relevant Gazette clauses..."):
+                    payload, source_label = _run_search(
+                        query=query.strip(),
+                        top_k=top_k,
+                        mode=mode,
+                        use_normalization=use_norm,
+                        category=category_filter,
+                        prefer_api=api_up,
+                    )
 
                 norm = payload.get("normalization", {})
-                with st.expander("Query Normalization & Explainability Trace", expanded=True):
-                    c1, c2 = st.columns(2)
-                    c1.markdown(f"**BM25 Expanded Tokens:** `{' '.join(norm.get('bm25_tokens', [])[:24])}`")
-                    c2.markdown(f"**Semantic E5 Query:** `{norm.get('semantic_query', query)}`")
-                    if norm.get("explanation"):
-                        for step in norm["explanation"]:
-                            st.write(f"- {step}")
-                    else:
-                        st.write("- No phonetic/dialect rewrites triggered; using raw tokens.")
+                _render_normalization_panel(norm, query)
 
                 results = payload.get("results", [])
                 hl_terms = extract_highlight_terms(norm)
-                st.subheader(
-                    f"Top {len(results)} Relevant Gazette Clauses "
-                    f"({payload.get('elapsed_ms', 0)} ms via {source_label})"
+                st.markdown(
+                    f"### Top {len(results)} Relevant Clauses "
+                    f"<span style='font-size:0.85rem;color:#64748b;'>({payload.get('elapsed_ms', 0)} ms &middot; {source_label})</span>",
+                    unsafe_allow_html=True,
                 )
                 if not results:
-                    st.info("No matching Gazette clauses found. Try removing the category filter or broadening your query.")
+                    st.info("No matching Gazette clauses found. Try clearing the category filter or broadening your query.")
                 for item in results:
                     _render_result_card(item, highlight_terms=hl_terms, prefer_api=api_up)
 
     with tab_compare:
-        cmp_query = st.text_input(
-            "Query for Side-by-Side Model Comparison:",
-            value=st.session_state.get("search_query", SAMPLE_QUERIES[0]),
-            key="cmp_query",
-        )
-        cmp_k = st.slider("Results per method", min_value=3, max_value=10, value=5, key="cmp_k")
-        if st.button("Run Side-by-Side Comparison", type="primary"):
+        st.markdown("Compare how each pipeline stage ranks clauses for the same Hinglish query:")
+        c_col1, c_col2 = st.columns([4, 1])
+        with c_col1:
+            cmp_query = st.text_input(
+                "Query for Side-by-Side Comparison:",
+                value=st.session_state.get("search_query", SAMPLE_QUERIES[0][1]),
+                key="cmp_query",
+            )
+        with c_col2:
+            cmp_k = st.slider("Top-K", min_value=3, max_value=8, value=4, key="cmp_k")
+
+        include_rerank = st.checkbox("Include Stage-2 Cross-Encoder Reranker (5th column, ~1s)", value=False)
+        if st.button("Run Comparison", type="primary"):
             if cmp_query.strip():
-                cmp_data = _run_compare(
-                    query=cmp_query.strip(),
-                    top_k=cmp_k,
-                    category=category_filter,
-                    prefer_api=api_up,
-                )
-                cols = st.columns(4)
+                with st.spinner("Running multi-model comparison..."):
+                    cmp_data = _run_compare(
+                        query=cmp_query.strip(),
+                        top_k=cmp_k,
+                        category=category_filter,
+                        prefer_api=api_up,
+                        include_rerank=include_rerank,
+                    )
                 panels = [
                     ("1. Raw BM25", cmp_data["bm25_raw"]),
                     ("2. Normalized BM25", cmp_data["bm25_normalized"]),
                     ("3. Multilingual-E5", cmp_data["semantic"]),
-                    ("4. Proposed Hybrid RRF", cmp_data["hybrid_rrf"]),
+                    ("4. Hybrid RRF", cmp_data["hybrid_rrf"]),
                 ]
+                if include_rerank and "hybrid_rerank" in cmp_data:
+                    panels.append(("5. Hybrid + Rerank", cmp_data["hybrid_rerank"]))
+
+                cols = st.columns(len(panels))
                 for col, (label, hits) in zip(cols, panels):
                     with col:
-                        st.markdown(f"### {label}")
+                        st.markdown(f"#### {label}")
                         if not hits:
                             st.info("No hits")
                         for h in hits:
                             with st.container(border=True):
-                                st.markdown(f"**#{h.get('rank', '-')}** ({h['doc_id']}, p.{h['page_start']})")
-                                st.caption((h.get("heading") or "")[:90])
-                                st.write((h.get("text") or "")[:240] + "...")
+                                st.markdown(f"**#{h.get('rank', '-')}** &middot; `{h['doc_id']}` (p.{h['page_start']})")
+                                st.caption((h.get("heading") or "")[:85])
+                                st.write((h.get("text") or "")[:200] + "...")
 
     with tab_eval:
         if EVAL_COMPARISON_CSV_PATH.exists() and EVAL_CATEGORY_CSV_PATH.exists():
-            import json
-
-            st.subheader("Phase 8 Benchmark — 200 Hinglish Queries (Chunk-Level @10)")
+            st.subheader("5-System Benchmark — 200 Hinglish Queries (Chunk-Level @10)")
             comp_df = pd.read_csv(EVAL_COMPARISON_CSV_PATH)
             st.dataframe(comp_df.drop(columns=["system_key"]), use_container_width=True)
 
-            chart_df = comp_df.set_index("system")[["precision@10", "recall@10", "mrr@10", "ndcg@10"]]
-            st.bar_chart(chart_df)
-
             if EVAL_RESULTS_PATH.exists():
                 eval_json = json.loads(EVAL_RESULTS_PATH.read_text(encoding="utf-8"))
-                gains = eval_json.get("improvements_pct", {}).get("vs_bm25_raw", {})
+                gains = eval_json.get("improvements_pct", {}).get("rerank_vs_bm25_raw") or eval_json.get(
+                    "improvements_pct", {}
+                ).get("vs_bm25_raw", {})
                 if gains:
-                    st.markdown("**Hybrid RRF Relative Gain vs. Raw BM25 Baseline:**")
+                    st.markdown("**Hybrid + Reranker Gain vs. Raw BM25 Baseline:**")
                     gcols = st.columns(4)
                     gcols[0].metric("Precision@10", f"+{gains.get('precision@10', 0):.1f}%")
                     gcols[1].metric("Recall@10", f"+{gains.get('recall@10', 0):.1f}%")
                     gcols[2].metric("MRR@10", f"+{gains.get('mrr@10', 0):.1f}%")
                     gcols[3].metric("nDCG@10", f"+{gains.get('ndcg@10', 0):.1f}%")
+
+            chart_files = [
+                ("Overall Metrics Comparison", EVAL_CHARTS_DIR / "overall_metrics_comparison.png"),
+                ("nDCG@10 by Query Style", EVAL_CHARTS_DIR / "query_type_ndcg_comparison.png"),
+                ("Accuracy vs. Latency Trade-off", EVAL_CHARTS_DIR / "latency_vs_ndcg_tradeoff.png"),
+            ]
+            available_charts = [(lbl, p) for lbl, p in chart_files if p.exists()]
+            if available_charts:
+                st.subheader("Research Figures (300 DPI)")
+                c_left, c_right = st.columns(2)
+                c_left.image(str(available_charts[0][1]), caption=available_charts[0][0], use_container_width=True)
+                if len(available_charts) > 1:
+                    c_right.image(str(available_charts[1][1]), caption=available_charts[1][0], use_container_width=True)
+                if len(available_charts) > 2:
+                    st.image(str(available_charts[2][1]), caption=available_charts[2][0], width=680)
 
             st.subheader("Breakdown by Hinglish Query Style (50 Queries Each)")
             cat_df = pd.read_csv(EVAL_CATEGORY_CSV_PATH)
@@ -345,17 +555,6 @@ def main() -> None:
                 st.subheader("Paired Statistical Significance Tests (t-test & Wilcoxon)")
                 sig_df = pd.read_csv(EVAL_SIGNIFICANCE_CSV_PATH)
                 st.dataframe(sig_df, use_container_width=True)
-
-            chart_files = [
-                ("Overall Metrics Comparison", EVAL_CHARTS_DIR / "overall_metrics_comparison.png"),
-                ("nDCG@10 by Query Style", EVAL_CHARTS_DIR / "query_type_ndcg_comparison.png"),
-                ("Accuracy vs. Latency Trade-off", EVAL_CHARTS_DIR / "latency_vs_ndcg_tradeoff.png"),
-            ]
-            available_charts = [(lbl, p) for lbl, p in chart_files if p.exists()]
-            if available_charts:
-                st.subheader("Publication Figures (300 DPI)")
-                for lbl, p in available_charts:
-                    st.image(str(p), caption=lbl, use_container_width=True)
 
             if EVAL_LATEX_PATH.exists():
                 tex_src = EVAL_LATEX_PATH.read_text(encoding="utf-8")
@@ -376,11 +575,9 @@ def main() -> None:
             progress = dataset_target_progress(manifest_df)
             m1, m2, m3 = st.columns(3)
             m1.metric("Collected PDFs", f"{progress['total_current']} / {progress['total_target']}")
-            if DOCUMENTS_JSONL_PATH.exists():
-                docs = read_jsonl(DOCUMENTS_JSONL_PATH)
-                m2.metric("Total Pages", sum(d["page_count"] for d in docs))
-                m3.metric("Total Characters", f"{sum(d['char_count'] for d in docs):,}")
-            st.subheader("Manifest Catalog")
+            m2.metric("Total Pages", f"{stats['pages']:,}")
+            m3.metric("Retrieval Chunks", f"{stats['chunks']:,}")
+            st.subheader("Gazette Manifest Catalog")
             st.dataframe(manifest_df, use_container_width=True)
         else:
             st.warning("Run `python scripts/run_phase1.py` first to populate the dataset manifest.")
